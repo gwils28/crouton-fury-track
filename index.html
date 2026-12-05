@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#000000">
+  <title>CROUTON : FURY TRACK - L'Évasion de la Citadelle</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23120e1c'/><path d='M3 3h3v6h4V3h3v7a5 5 0 0 1-10 0z' fill='%23e0242c'/><rect x='3' y='3' width='3' height='2' fill='%23eee'/><rect x='10' y='3' width='3' height='2' fill='%23eee'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="screen" width="384" height="216" aria-label="CROUTON : FURY TRACK"></canvas>
+  </main>
+
+  <!-- Touch controls (shown automatically on tablets / phones) -->
+  <div id="touch-ui" aria-hidden="true">
+    <div id="dpad">
+      <div class="arm h"></div>
+      <div class="arm v"></div>
+      <div id="dpad-knob"></div>
+    </div>
+    <div id="buttons">
+      <div class="tbtn b" data-btn="b">B</div>
+      <div class="tbtn a" data-btn="a">A</div>
+    </div>
+    <div id="sysbtns">
+      <div class="sbtn" data-btn="pause">II</div>
+      <div class="sbtn" id="btn-mute">♪</div>
+      <div class="sbtn" id="btn-fs">⛶</div>
+    </div>
+  </div>
+
+  <noscript>Ce jeu a besoin de JavaScript pour fonctionner.</noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/font.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/scenes/title.js"></script>
+  <script src="js/scenes/room1.js"></script>
+  <script src="js/scenes/room2.js"></script>
+  <script src="js/scenes/room3.js"></script>
+  <script src="js/scenes/room4.js"></script>
+  <script src="js/scenes/room5.js"></script>
+  <script src="js/scenes/battle.js"></script>
+  <script src="js/scenes/victory.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

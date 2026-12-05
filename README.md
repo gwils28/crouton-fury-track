@@ -1,0 +1,82 @@
+# CROUTON : FURY TRACK - L'Évasion de la Citadelle
+
+Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 8 à 12 minutes, à jouer en famille sur la TV (via une tablette projetée).
+
+> An 2084. Le tyran **Immortan Rouille** a enfermé **Crouton** dans les geôles de sa *Citadelle du Roulement Grippé*. Elle doit traverser 5 SAS, récupérer les **4 Reliques Magnétiques** et libérer le légendaire **Gantelet d'Attraction**.
+
+**Jouer en ligne :** https://gwils28.github.io/crouton-fury-track/
+
+## Lancer le jeu
+
+- **En ligne** : ouvrir l'URL ci-dessus sur la tablette (Safari / Chrome), puis le bouton plein écran (ou "Ajouter à l'écran d'accueil" pour un vrai plein écran).
+- **En local** : double-cliquer sur `index.html` suffit (aucune dépendance). Ou bien :
+  ```bash
+  python3 -m http.server 8000   # puis http://localhost:8000
+  ```
+
+Aucune installation, aucun fichier externe : graphismes, police, sons et musique sont générés par le code (Canvas + Web Audio API).
+
+## Contrôles
+
+| Action | Clavier | Manette | Tablette |
+|---|---|---|---|
+| Se déplacer | Flèches / ZQSD / WASD | Croix ou stick gauche | Croix virtuelle |
+| Interagir / valider / attaquer | Espace ou Entrée | A | Bouton A ou toucher l'écran |
+| Retour (digicode) | Retour arrière ou X | B | Bouton B |
+| Pause (menu du Maître du Jeu) | Échap ou P | Start | Bouton II |
+| Son on/off | M | | Bouton ♪ |
+| Plein écran | F | | Bouton plein écran |
+
+Les menus (devinette, digicode, combat) se touchent aussi directement à l'écran.
+
+## Déroulé et mécanique "Écran + Réel"
+
+| Étape | Contenu | Relique |
+|---|---|---|
+| Intro | 3 dialogues façon Pokémon | |
+| SAS 1 : La Cellule de la Rouille | Récupérer les patins quad, devinette du Mécano Rebelle | 1/4 |
+| SAS 2 : Le Couloir des War Boys | Infiltration (cônes de vision) + digicode | 2/4 |
+| SAS 3 : L'Arène du Roller Derby | 2 tours anti-horaires en moins de 25 s | 3/4 |
+| SAS 4 : L'Atelier des Locks & Boulons | Jauge de timing, 3 boulons de suite | 4/4 |
+| SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
+
+À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !".
+
+## Aide-mémoire du Maître du Jeu (spoilers)
+
+- Devinette SAS 1 : **un roulement à billes**.
+- Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
+- Personne ne reste bloqué :
+  - SAS 2 : après 3 alertes les gardes deviennent moins vigilants, après 6 ils s'endorment.
+  - SAS 3 : +10 secondes toutes les 2 tentatives ratées, relance immédiate avec Espace.
+  - SAS 4 : la zone verte s'élargit et le curseur ralentit à chaque raté.
+  - SAS 5 : Crouton ne peut pas tomber K.O. ; l'Appel de la Meute se débloque au 3e tour (réglable).
+- **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
+- Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`).
+
+## Personnaliser
+
+Tout se règle dans [`js/config.js`](js/config.js) : âge de la plus jeune recrue (donc le code), temps limite et bonus de la course, nombre de tours avant l'Appel de la Meute, PV, volume. Les couleurs de Crouton (peau, dreads, maillot, patins) sont dans la palette `CROUTON_PAL` de [`js/sprites.js`](js/sprites.js).
+
+## Structure du code
+
+```
+index.html          page, chargement des scripts, contrôles tactiles
+style.css           mise à l'échelle pixel-perfect, croix et boutons tactiles
+js/config.js        réglages du Maître du Jeu, constantes, utilitaires
+js/font.js          police bitmap 5x7 avec accents français
+js/audio.js         synthé 8-bit (bruitages) + séquenceur chiptune (musiques)
+js/input.js         clavier, manette (Gamepad API), tactile
+js/gfx.js           sprites depuis des matrices de pixels, particules, secousses, flashs
+js/sprites.js       pixel art des personnages, objets, tuiles, boss procédural
+js/ui.js            dialogues, choix multiples, modale relique, digicode, pause, HUD
+js/world.js         héroïne, entités, salles en tuiles (collisions, interactions)
+js/scenes/*.js      titre + intro, SAS 1 à 5, combat, victoire
+js/main.js          machine à états, transitions, boucle de jeu
+```
+
+Résolution interne 384x216 (16:9), mise à l'échelle avec `image-rendering: pixelated`.
+
+---
+
+*A tiny retro browser game made as a Secret Santa gift. Vanilla JavaScript, zero dependencies, everything (graphics, font, sound, music) is procedural.*
