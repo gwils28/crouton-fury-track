@@ -124,7 +124,7 @@ const BEADS = [
   { btn: 'left', glyph: '◀', color: '#3ab7ff', dx: -1, dy: 0 },
   { btn: 'right', glyph: '▶', color: '#ff5fa2', dx: 1, dy: 0 },
 ];
-const LOCK_LENGTHS = [3, 4, 5]; // beads on each lock
+const LOCK_LENGTHS = [3, 3, 3]; // beads on each lock
 
 /** Padlock icon (12x14); pops open when its lock is twisted. */
 function drawPadlock(ctx, x, y, open) {

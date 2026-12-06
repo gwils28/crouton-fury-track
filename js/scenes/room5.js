@@ -62,9 +62,13 @@ class Room5 extends TopDownRoom {
     SFX.bigHit();
     FX.shake(5, 0.6);
     await Game.wait(0.5);
-    await UI.say('QUI OSE ROULER DANS MA CITADELLE ?!', { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say('Ta tyrannie grince, Immortan. Je viens te déboulonner.', { speaker: 'CROUTON' });
-    await UI.say('Insolente ! Je vais te réduire en limaille !!', { speaker: 'IMMORTAN ROUILLE' });
+    const boss = { speaker: 'IMMORTAN ROUILLE' };
+    const hero = { speaker: 'CROUTON' };
+    await UI.say(['QUI OSE ROULER SUR MON TAPIS ?! Il est rouge du sang de mes ennemis ! ...Bon, et de la rouille. Surtout de la rouille.'], boss);
+    await UI.say('Immortan Rouille. Ton règne grince. Je viens te déboulonner.', hero);
+    await UI.say(["Me déboulonner ? MOI ? J'ai écrasé des armées, petite. J'ai fait taire des villes entières.", 'Toi, tu es seule. Et les gens seuls, ça finit toujours à genoux.'], boss);
+    await UI.say('À genoux ? Ça tombe bien, j\'ai mes genouillères.', hero);
+    await UI.say('...Je vais fondre tes jolis patins. Et j\'en ferai un CENDRIER !!', boss);
     Audio8.music.stop();
     for (let i = 0; i < 4; i++) {
       FX.flash(i % 2 ? '#000' : '#fff', 0.15);

@@ -9,10 +9,34 @@ const MOVES = [
 
 // The rebel mechanics answering the pack call (x: final screen position, ty: where the beam hits the boss)
 const REBELS = [
-  { name: 'MÉCANO REBELLE', sprite: 'mechanicBack', x: 10, beam: '#ff9f1c', ty: 26, line: "Une grille, ça s'ouvre. Un tyran, ça se démonte !" },
-  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 106, beam: '#ff5fa2', ty: 74, line: 'Tu as appelé, chérie ? On a mis nos plus belles roues !' },
+  { name: 'MOLETTE', sprite: 'mechanicBack', x: 4, beam: '#ff9f1c', ty: 26, line: "Une grille, ça s'ouvre. Un tyran, ça se démonte !" },
+  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 100, beam: '#ff5fa2', ty: 74, line: 'Tu as appelé, chérie ? On a mis nos plus belles roues !' },
   { name: 'CHUN-LI', sprite: 'chunliBack', x: 146, beam: '#5bcefa', ty: 88, line: 'Une promesse est une promesse. Épaule contre épaule, la Meute !' },
 ];
+
+// Taunts of the tyrant, depending on the state of the fight
+const TAUNTS = {
+  start: [
+    "Je t'ai laissée frapper. Par politesse. C'est fini, la politesse.",
+    "C'est tout ? Mon dernier détartrage m'a fait plus mal.",
+    'Chaque boulon de cette Citadelle porte MON nom. Le tien, qui s\'en souviendra ?',
+  ],
+  hurt: [
+    'Tu trembles, jammeuse. Je l\'entends jusque dans tes roulements.',
+    'Regarde-toi. Tu tiens debout par habitude.',
+    'Abandonne. Je te ferai une place dans ma collection de choses cassées.',
+  ],
+  rage: [
+    'PERSONNE ne me fait saigner de la limaille ! PERSONNE !',
+    "J'ai enterré des révolutions entières sous cette salle ! Tu marches dessus !",
+    'Je ne suis pas le roi de la rouille. JE SUIS LA ROUILLE !',
+  ],
+  critical: [
+    'Pourquoi tu ne TOMBES pas ?! TOMBE !!',
+    'Un souffle. Il me suffit d\'un SOUFFLE pour t\'éteindre !',
+    "Crie, si tu veux. Ici, personne n'a jamais répondu.",
+  ],
+};
 
 /** 2x2 action menu drawn in the battle text box. Resolves with the move index. */
 class BattleMenu {
@@ -44,7 +68,7 @@ class BattleMenu {
       if (on) Gfx.rect(ctx, r.x - 2, r.y - 3, r.w, r.h, '#ffe9a8');
       if (on) Font.draw(ctx, '▶', r.x, r.y, { color: '#b0142a' });
       if (locked) {
-        Font.draw(ctx, `🔒 APPEL DE LA MEUTE (${this.battle.untried.length})`, r.x + 9, r.y, { color: '#8a84a0' });
+        Font.draw(ctx, `🔒 APPEL DE LA MEUTE ${this.battle.untried.length ? `(${this.battle.untried.length})` : '...'}`, r.x + 9, r.y, { color: '#8a84a0' });
       } else {
         Font.draw(ctx, m.name, r.x + 9, r.y, { color: on ? '#b0142a' : '#1d1830', rainbow: m.id === 'pack' });
         // Small dot on the attacks not tried yet (the pack call needs all of them)
@@ -75,11 +99,14 @@ class BattleScene {
     this.paralyzed = false;
     this.paraImmune = false; // no two paralyses in a row
     this.enraged = false;
+    this.critical = false; // 1 HP left: the pack call is available
+    this.beatT = 0;
     this.allies = []; // rebels who joined the final attack
   }
-  /** Attacks not tried yet: the pack call unlocks once every attack has been used. */
+  /** Attacks not tried yet. Once they all are, the tyrant's ultimate attack leaves Crouton at 1 HP and unlocks the pack call. */
   get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
-  get packReady() { return this.untried.length === 0; }
+  get packReady() { return this.critical; }
+  get criticalDue() { return !this.critical && !this.untried.length && (this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
 
   enter() {
     Audio8.music.play('boss');
@@ -115,12 +142,15 @@ class BattleScene {
       const move = MOVES[choice].id;
       if (move === 'pack' && !this.packReady) {
         SFX.cancel();
+        if (!this.untried.length) {
+          await this.say("CROUTON prend son souffle pour crier... mais ce n'est pas encore le moment. Tiens bon !");
+          continue;
+        }
         const names = this.untried.map((m) => m.name).join(', ');
         await this.say(['La MEUTE observe CROUTON depuis le salon... Elle veut voir TOUTES ses attaques avant de répondre !', `Encore à essayer : ${names}.`]);
         continue;
       }
       if (move === 'pack') return this.ultimate();
-      const wasReady = this.packReady;
       this.used.add(move);
       let bossSkips = false;
       if (move === 'hip') await this.hipCheck();
@@ -128,12 +158,9 @@ class BattleScene {
       if (move === 'speech') bossSkips = await this.speech();
       this.turn++;
       await this.checkRage();
-      if (!bossSkips) await this.bossTurn();
-      if (!wasReady && this.packReady) {
-        SFX.sparkle();
-        FX.confetti(10);
-        await this.say('✨ CROUTON a montré toutes ses attaques : la MEUTE est prête ! L\'APPEL DE LA MEUTE est disponible ! ✨');
-      }
+      // Endless speeches cannot postpone the ultimate attack forever
+      if (this.criticalDue && (!bossSkips || this.turn >= 7)) await this.apocalypse();
+      else if (!bossSkips) await this.bossTurn();
     }
   }
 
@@ -212,8 +239,59 @@ class BattleScene {
     SFX.bigHit();
     FX.flash('#ff0000', 0.4);
     FX.shake(5, 0.6);
-    await UI.say('ASSEZ !! Tu vas voir ce que vaut un tyran en colère !', { speaker: 'IMMORTAN ROUILLE' });
-    await this.say('IMMORTAN ROUILLE devient FURIEUX ! Ses attaques font encore plus mal !');
+    await UI.say('ASSEZ !! Tu crois m\'avoir ABÎMÉ ?! Je suis fait de tout ce que j\'ai BRISÉ !', { speaker: 'IMMORTAN ROUILLE' });
+    // He rebuilds himself with the scrap of the throne hall
+    SFX.charge();
+    await this.tween(1, () => {
+      const a = rand(0, Math.PI * 2);
+      FX.add({ x: 300 + Math.cos(a) * 80, y: 60 + Math.sin(a) * 50, vx: -Math.cos(a) * 90, vy: -Math.sin(a) * 60, life: 0.8, size: 2, color: pick(['#b5652a', '#c9803a', '#8a979a']) });
+    });
+    this.boss.hp = Math.min(this.boss.max, this.boss.hp + 200);
+    this.boss.shown = this.boss.hp;
+    FX.floatText('+200', 300, 56, { color: '#3ddc84', scale: 2 });
+    await this.say('La ferraille de la salle vole vers lui... IMMORTAN ROUILLE se REBOULONNE et devient FURIEUX !');
+  }
+
+  async taunt() {
+    const mood = this.critical ? 'critical' : this.enraged ? 'rage' : this.hero.hp < 60 ? 'hurt' : 'start';
+    this.taunts = this.taunts || {};
+    const n = this.taunts[mood] || 0;
+    this.taunts[mood] = n + 1;
+    await UI.say(TAUNTS[mood][n % TAUNTS[mood].length], { speaker: 'IMMORTAN ROUILLE' });
+  }
+
+  /** Scripted ultimate attack: Crouton always survives with exactly 1 HP. */
+  async apocalypse() {
+    Audio8.music.stop();
+    await UI.say(['...Fini de jouer.', "Tu sais pourquoi on m'appelle IMMORTAN ? Parce que tous ceux qui ont essayé... ne sont plus là pour en parler."], { speaker: 'IMMORTAN ROUILLE' });
+    await this.say('IMMORTAN ROUILLE rassemble toute la rouille de la Citadelle...');
+    SFX.charge();
+    FX.shake(3, 1.4);
+    await this.tween(1.4, (k) => { this.boss.dy = -k * 14; this.dark = k * 0.6; });
+    await this.say('IMMORTAN ROUILLE déchaîne l\'APOCALYPSE ROUILLÉE !!!');
+    await this.tween(0.15, (k) => { this.boss.dx = -k * 60; this.boss.dy = -14 * (1 - k); });
+    SFX.bigHit();
+    FX.flash('#ff2a2a', 0.6);
+    FX.shake(10, 1.2);
+    FX.burst(76, 110, 80, ['#7a3a1a', '#b5652a', '#ff6b3d', '#ffd23f'], { speed: 180 });
+    FX.floatText('-' + (this.hero.hp - 1), 80, 96, { color: '#ff3b3b', scale: 3, life: 1.6 });
+    this.hero.hp = 1;
+    this.hero.flash = 0.8;
+    this.critical = true;
+    this.paralyzed = false;
+    // The HP bar drains slowly while everybody holds their breath
+    this.slowDrain = Math.max(8, this.hero.shown / 2.2);
+    await this.tween(0.3, (k) => { this.boss.dx = -60 * (1 - k); this.hero.dy = k * 8; });
+    while (this.hero.shown > 1) await this.tween(0.1, () => {});
+    this.slowDrain = 0;
+    await this.tween(0.9, () => {});
+    await this.say(['CROUTON s\'effondre...', '...', '...mais une roue tourne encore. CROUTON se relève !! Il lui reste 1 PV !']);
+    await this.tween(0.5, (k) => { this.hero.dy = 8 * (1 - k); this.dark = 0.6 - k * 0.25; });
+    await UI.say('Un. Seul. Point de vie. C\'est presque mignon. Une dernière volonté, jammeuse ?', { speaker: 'IMMORTAN ROUILLE' });
+    SFX.sparkle();
+    await this.say('CROUTON se souvient de CHUN-LI : "Plus on est nombreux, plus je suis fort." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
+    this.lastSel = 3;
+    Audio8.music.play('boss');
   }
 
   async bossTurn() {
@@ -222,11 +300,12 @@ class BattleScene {
       { n: 'TAXE SUR LES ROULEMENTS', d: [16, 22], w: 3 },
       { n: 'JET DE ROUILLE', d: [14, 20], w: 3 },
       { n: 'ÉCRASEMENT DU TRÔNE', d: [24, 32], w: 2, heavy: true },
-      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune ? 0 : 2, para: true },
+      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical ? 0 : 2, para: true },
       { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: 'Il explique le roller derby à CROUTON. Ce n\'est pas très efficace...' },
     ];
     let r = Math.random() * moves.reduce((a, m) => a + m.w, 0);
     const m = moves.find((mv) => (r -= mv.w) < 0) || moves[0];
+    await this.taunt();
     await this.say(`IMMORTAN ROUILLE utilise ${m.n} !`);
     if (m.heavy) {
       // Telegraphed heavy blow: the tyrant rises before slamming down
@@ -239,7 +318,12 @@ class BattleScene {
     if (m.d[1] > 0) {
       let dmg = Math.round(randInt(m.d[0], m.d[1]) * (this.enraged ? 1.25 : 1));
       let lastStand = false;
-      if (this.hero.hp - dmg < 1) { dmg = Math.max(0, this.hero.hp - 1); lastStand = true; }
+      // Before the ultimate attack she keeps at least a few HP; afterwards she stays at 1. Never 0.
+      if (this.hero.hp - dmg < 5) {
+        dmg = this.hero.hp - (this.critical ? 1 : Math.max(2, Math.min(5, this.hero.hp - 1)));
+        lastStand = true;
+      }
+      dmg = Math.max(0, dmg);
       this.hero.hp -= dmg;
       this.hero.flash = 0.6;
       if (m.heavy) { SFX.bigHit(); FX.shake(8, 0.6); FX.flash('#ff2a2a', 0.25); } else { SFX.hit(); FX.shake(4, 0.35); }
@@ -248,17 +332,21 @@ class BattleScene {
         this.hero.shock = 1;
         FX.sparks(76, 110, 30);
       }
-      FX.floatText('-' + dmg, 80, 100, { color: '#ff3b3b', scale: 2 });
+      FX.floatText(dmg ? '-' + dmg : 'ELLE TIENT !', 80, 100, { color: '#ff3b3b', scale: 2 });
       await this.tween(0.2, (k) => { this.boss.dx = (m.heavy ? -50 : -30) * (1 - k); });
       await Game.wait(0.4);
       if (m.heavy) await this.say('Le coup est terrible !');
+      if (!this.warned && !this.critical && this.hero.hp <= 35) {
+        this.warned = true;
+        await this.say('CROUTON vacille... Ses roulettes fument. Le salon retient son souffle.');
+      }
       if (m.para) {
         this.paralyzed = true;
         await this.say(`${CONFIG.heroName} est électrocutée ! Elle est PARALYSÉE et perdra son prochain tour !`);
       }
       if (lastStand) {
         const lines = [
-          'CROUTON tient bon grâce à l\'amour de la meute !',
+          'Le coup aurait dû l\'achever... CROUTON est TOUJOURS debout !',
           'CROUTON vacille... mais refuse de tomber !',
           'Ses genouillères encaissent tout ! CROUTON est toujours debout !',
         ];
@@ -272,9 +360,20 @@ class BattleScene {
 
   /** The rebel mechanics keep the promise made in SAS 1. */
   async rebelsJoin() {
+    // False hope first: nobody answers...
+    Audio8.music.stop();
+    await this.tween(0.8, () => {});
+    await this.say(['Le cri résonne dans les couloirs de la Citadelle...', '...', '...Rien. Le silence.']);
+    await UI.say(['Ha. Haha. HAHAHAHA ! Tu vois ? Personne. Il n\'y a JAMAIS personne.', 'Adieu, jammeuse.'], { speaker: 'IMMORTAN ROUILLE' });
+    SFX.charge();
+    await this.tween(1.1, (k) => { this.boss.dy = -k * 14; this.boss.dx = -k * 30; this.dark = 0.35 + k * 0.3; });
+    SFX.bigHit();
     SFX.crowd();
-    FX.shake(3, 0.8);
-    await this.say('Un grondement de roulettes monte des couloirs... Les MÉCANOS REBELLES ont entendu l\'APPEL !');
+    FX.shake(6, 0.9);
+    FX.flash('#fff', 0.3);
+    Audio8.music.play('derby');
+    await this.tween(0.3, (k) => { this.boss.dy = -14 * (1 - k); this.boss.dx = -30 * (1 - k); this.dark = 0.65 * (1 - k); });
+    await this.say('BOUM ! La porte du trône vole en éclats ! Un grondement de roulettes... Les MÉCANOS REBELLES ont entendu l\'APPEL !');
     for (const r of REBELS) {
       const ally = { ...r, dx: -220 };
       this.allies.push(ally);
@@ -283,7 +382,8 @@ class BattleScene {
       FX.burst(ally.x + 18, 140, 16, RAINBOW, { speed: 70 });
       await UI.say(r.line, { speaker: r.name });
     }
-    await UI.say('Quoi ?! Mes propres mécanos ?! TOUS ENSEMBLE ?!', { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say("Mes... mes propres mécanos ?! C'est MOI qui vous ai donné vos clés à molette !", { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say('Justement. On vient te les rendre.', { speaker: 'CHUN-LI' });
     await this.say(`${CONFIG.heroName} et les MÉCANOS REBELLES lancent le COUP DE GRÂCE !`);
   }
 
@@ -317,6 +417,7 @@ class BattleScene {
     FX.flash('#fff', 0.5);
     await Game.wait(1.2);
     await this.say('C\'est SUPER-MÉGA-EFFICACE !!!');
+    await UI.say('Non... Je suis... IMMORTAN... Je suis... en pièces... détachées...', { speaker: 'IMMORTAN ROUILLE' });
     // Faint
     SFX.faint();
     await this.tween(1.2, (k) => {
@@ -340,9 +441,13 @@ class BattleScene {
     if (this.paralyzed && Math.random() < 0.15) FX.sparks(60 + rand(0, 40), 100 + rand(0, 30), 2);
     [this.boss, this.hero].forEach((u) => {
       u.flash = Math.max(0, u.flash - dt);
-      const rate = u.max * 0.6 * dt;
+      const rate = (u === this.hero && this.slowDrain ? this.slowDrain : u.max * 0.6) * dt;
       if (u.shown > u.hp) u.shown = Math.max(u.hp, u.shown - rate);
     });
+    // Heartbeat when Crouton is in danger
+    this.danger = !this.allies.length && this.hero.hp <= 35;
+    this.beatT -= dt;
+    if (this.danger && this.beatT <= 0) { SFX.heart(); this.beatT = this.critical ? 0.7 : 1.1; }
     this.projectiles.forEach((p) => (p.t += dt));
     this.projectiles = this.projectiles.filter((p) => p.t < p.dur);
     this.hearts.forEach((h) => (h.t += dt));
@@ -391,7 +496,7 @@ class BattleScene {
     // Boss
     const b = this.boss;
     const bx = 252 + b.dx + (b.confused ? Math.sin(t * 12) * 3 : 0);
-    const by = 4 + Math.round(Math.sin(t * 2) * 1.5);
+    const by = 4 + b.dy + Math.round(Math.sin(t * 2) * 1.5);
     const bh = Math.round(96 * (1 - b.sink));
     if (bh > 0 && !(b.flash > 0 && Math.floor(t * 20) % 2)) {
       ctx.save();
@@ -431,19 +536,19 @@ class BattleScene {
         ctx.globalAlpha = 1;
       }
     }
-    // Rebel allies (back view, 2x)
+    // Rebel allies (back view, 3x like Crouton)
     this.allies.forEach((a, i) => {
       const spr = Sprites[a.sprite];
       const ax = Math.round(a.x + a.dx);
-      const ay = 102 + Math.round(Math.sin(t * 4 + i * 2));
-      Gfx.shadow(ctx, ax + spr.width, 141, spr.width * 1.8, 6);
+      const ay = 144 - spr.height * 3 + Math.round(Math.sin(t * 4 + i * 2));
+      Gfx.shadow(ctx, ax + spr.width * 1.5, 143, spr.width * 2.6, 6);
       if (h.glow > 0) {
         a.sil = a.sil || Gfx.silhouette(spr, a.beam);
         ctx.globalAlpha = 0.6 * h.glow;
-        ctx.drawImage(a.sil, ax - 2, ay - 2, spr.width * 2 + 4, spr.height * 2 + 4);
+        ctx.drawImage(a.sil, ax - 3, ay - 3, spr.width * 3 + 6, spr.height * 3 + 6);
         ctx.globalAlpha = 1;
       }
-      ctx.drawImage(spr, ax, ay, spr.width * 2, spr.height * 2);
+      ctx.drawImage(spr, ax, ay, spr.width * 3, spr.height * 3);
     });
     // Projectiles (bolts)
     this.projectiles.forEach((p) => {
@@ -463,14 +568,14 @@ class BattleScene {
     // Final attack: one beam per rebel, then Crouton's rainbow laser
     if (this.beam > 0) {
       this.allies.forEach((a, i) => {
-        const x0 = a.x + Sprites[a.sprite].width;
+        const x0 = a.x + Sprites[a.sprite].width * 1.5;
         const k = Math.min(1, this.beam * 4);
         for (const [w, c] of [[7, a.beam], [3, '#fff']]) {
           ctx.strokeStyle = c;
           ctx.lineWidth = w + Math.sin(t * 40 + i);
           ctx.beginPath();
-          ctx.moveTo(x0, 108);
-          ctx.lineTo(lerp(x0, 300, k), lerp(108, a.ty, k));
+          ctx.moveTo(x0, 100);
+          ctx.lineTo(lerp(x0, 300, k), lerp(100, a.ty, k));
           ctx.stroke();
         }
       });
@@ -489,9 +594,21 @@ class BattleScene {
       ctx.fillRect(0, -2, len, 4);
       ctx.restore();
     }
+    if (this.dark > 0) Gfx.rect(ctx, 0, 0, W, H, `rgba(0,0,0,${this.dark})`);
+    if (this.danger) {
+      // Red frame pulsing with the heartbeat
+      const a = (this.critical ? 0.55 : 0.3) * clamp(this.beatT / (this.critical ? 0.7 : 1.1), 0.15, 1);
+      for (let i = 0; i < 4; i++) {
+        const c = `rgba(255,20,20,${a * (1 - i / 4)})`;
+        Gfx.rect(ctx, 0, i * 4, W, 4, c);
+        Gfx.rect(ctx, i * 4, 0, 4, H, c);
+        Gfx.rect(ctx, W - 4 - i * 4, 0, 4, H, c);
+      }
+    }
     // Info boxes
     this.drawHpBox(ctx, 10, 10, 'IMMORTAN ROUILLE', 'Nv.99', b, true);
-    this.drawHpBox(ctx, 198, 104, CONFIG.heroName, 'Nv.42', h, true);
+    // Crouton's box leaves room for the rebels during the final attack
+    if (!this.allies.length) this.drawHpBox(ctx, 198, 104, CONFIG.heroName, 'Nv.42', h, true);
     if (this.defMult > 1) Font.draw(ctx, 'DÉF ▼', 150, 54, { color: '#3ab7ff', shadow: '#000' });
     if (this.enraged) Font.draw(ctx, 'FURIE ▲', 96, 54, { color: '#ff3b3b', shadow: '#000' });
     if (this.paralyzed) {

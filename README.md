@@ -34,9 +34,9 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Étape | Contenu | Relique |
 |---|---|---|
 | Intro | 3 dialogues façon Pokémon | |
-| SAS 1 : La Cellule de la Rouille | 3 mécanos rebelles, 3 devinettes : le premier ouvre la grille, Paillette indique le coffre des patins, Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 |
+| SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes, cônes de vision) + digicode | 2/4 |
-| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 34 s, huile, turbos et pneus géants qui tombent du ciel | 3/4 |
+| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 25 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 |
 | SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite, les resserrer (jauge de timing), puis tresser les 3 locks de Bricolo-Bot (jeu de mémoire) : chaque lock ouvre un cadenas de l'ascenseur | 4/4 |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
@@ -49,7 +49,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 - **4 jammeuses au choix**, chacune avec ses caractéristiques (vitesse, agilité, puissance) :
   - **Crouton** : équilibrée ;
   - **Paillette** : la plus rapide ;
-  - **le Mécano** : le plus agile ;
+  - **Molette** : le plus agile ;
   - **Bricolo-Bot** : les hip checks les plus puissants.
 
   Les deux bloqueuses de l'équipe sont deux des autres personnages.
@@ -62,13 +62,14 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
-- Devinettes SAS 1 : **un roulement à billes** (Mécano Rebelle), **un arc-en-ciel** (Paillette), puis **une meute soudée** (Chun-Li).
+- Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette), puis **un cri** (Chun-Li).
 - Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
 - Personne ne reste bloqué :
+  - SAS 1 : après 3 fois repérée par le garde de la trappe, il s'endort.
   - SAS 2 : après 3 alertes les gardes deviennent moins vigilants, après 6 ils s'endorment.
-  - SAS 3 : +10 secondes toutes les 2 tentatives ratées, relance immédiate avec Espace.
+  - SAS 3 : +5 secondes toutes les 2 tentatives ratées, et des bloqueurs un peu moins vifs à chaque raté ; relance immédiate avec Espace.
   - SAS 4 : les boulons en fuite ralentissent avec le temps ; la zone verte s'élargit et le curseur ralentit à chaque raté ; après 2 erreurs sur une lock, la suite de perles reste affichée (A / Espace pour la revoir).
-  - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. L'Appel de la Meute se débloque quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées).
+  - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. Quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées) et que le combat a assez duré, le tyran lance l'Apocalypse Rouillée : Crouton tombe à 1 PV, jamais à 0, et l'Appel de la Meute se débloque. Après le cri du salon, il y a d'abord un faux silence : c'est voulu !
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
 - Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`, `derby`). `?scene=derby` ouvre le match bonus même s'il n'est pas encore débloqué.
 - Pour re-verrouiller le bonus (avant de prêter la tablette), effacer les données du site dans le navigateur.

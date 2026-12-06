@@ -1,4 +1,4 @@
-/* SAS 3 : L'Arène du Roller Derby Post-Apo (timed laps, counter-clockwise, falling tyres). */
+/* SAS 3 : L'Arène du Roller Derby Post-Apo (timed laps, counter-clockwise, falling tyres, War Boy blockers). */
 
 /** Black oil puddle (slows the skater down). */
 function drawOil(ctx, x, y, r) {
@@ -47,17 +47,18 @@ class DerbyLegend {
       Font.draw(ctx, title, 100, y, { color: col, shadow: '#000' });
       Font.draw(ctx, line, 100, y + 11, { color: '#e8e0f8' });
     };
-    row(60, (x, y) => drawOil(ctx, x, y, 11), "FLAQUE NOIRE = HUILE", '#c8c0e0', 'Tu glisses et tu RALENTIS. Contourne-la !');
-    row(94, (x, y) => ctx.drawImage(Sprites.lightning, x - 8, y - 14 + Math.round(Math.sin(t * 5) * 2), 16, 24), 'ÉCLAIR ARC-EN-CIEL = TURBO', '#ffe14d', 'Fonce dessus : vitesse x1,6 !');
-    row(128, (x, y) => {
+    row(52, (x, y) => drawOil(ctx, x, y, 11), "FLAQUE NOIRE = HUILE", '#c8c0e0', 'Tu glisses et tu RALENTIS. Contourne-la !');
+    row(81, (x, y) => ctx.drawImage(Sprites.lightning, x - 8, y - 14 + Math.round(Math.sin(t * 5) * 2), 16, 24), 'ÉCLAIR ARC-EN-CIEL = TURBO', '#ffe14d', 'Fonce dessus : vitesse x1,6 !');
+    row(110, (x, y) => {
       const blink = Math.floor(t * 4) % 2;
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
       ctx.beginPath(); ctx.ellipse(x - 14, y + 4, 9, 5, 0, 0, 7); ctx.fill();
       if (blink) Font.draw(ctx, '!', x - 15, y - 4, { color: '#ff3b3b' });
       drawTyre(ctx, x + 10, y + 6);
     }, 'OMBRE = PNEU GÉANT QUI TOMBE', '#ff3b3b', "Écarte-toi ! Puis contourne le pneu.");
+    row(139, (x, y) => ctx.drawImage(Sprites.derby.warboy.left[Math.floor(t * 5) % 4], x - 8, y - 10), 'WAR BOYS = BLOQUEURS', '#ff9f1c', 'Dès le 2e tour. Feinte et déborde-les !');
     if (t > 0.6 && Math.floor(t * 2.5) % 2 === 0) {
-      Font.draw(ctx, '(ESPACE / A : en piste !)', W / 2, 170, { align: 'center', color: '#9be7ff' });
+      Font.draw(ctx, '(ESPACE / A : en piste !)', W / 2, 175, { align: 'center', color: '#9be7ff' });
     }
   }
 }
@@ -97,6 +98,7 @@ class Room3 {
     // Oil puddles (slow) and rainbow lightning (boost) on the track
     const onTrack = (a, r) => ({ x: this.c.x + Math.cos(a) * 144 * r, y: this.c.y + Math.sin(a) * 58 * r });
     this.oils = [onTrack(-0.4, 1.05), onTrack(-2.2, 0.95), onTrack(2.6, 1.08), onTrack(0.9, 0.92), onTrack(-1.6, 1.12), onTrack(1.6, 0.9)].map((o) => ({ ...o, r: 9 }));
+    this.blockers = [];
     this.tyres = [];
     this.tyreT = 3;
     this.bolts = [onTrack(-1.2, 1.0), onTrack(-2.9, 1.0), onTrack(1.9, 1.02)].map((b) => ({ ...b, cd: 0 }));
@@ -117,6 +119,7 @@ class Room3 {
       "Les FLAQUES NOIRES sur la piste ? C'est de l'HUILE de vidange. Tu vas glisser et ramer, hé hé !",
       "Les ÉCLAIRS ARC-EN-CIEL ? Ces maudits rebelles les ont semés partout. Fonce dessus et tu as un TURBO. Grr... je n'aurais jamais dû te le dire !",
       "Et mes War Boys vont te jeter des PNEUS GÉANTS depuis les tribunes ! Quand une OMBRE apparaît, c'est qu'un pneu arrive...",
+      'Et si par miracle tu finis un tour... mes meilleurs BLOQUEURS entreront en piste. Un, puis DEUX !',
     ], sp);
     if (tok !== Game.token) return;
     await UI.open(new DerbyLegend());
@@ -142,7 +145,7 @@ class Room3 {
 
   help() {
     if (this.state === 'fail') return 'ESPACE / A : recommencer la course';
-    return 'ANTI-HORAIRE !  Huile = lent  Éclair = turbo  Ombre = pneu';
+    return 'ANTI-HORAIRE ! Prends les éclairs, évite tout le reste';
   }
 
   // Track collision: keep the skater between the inner and outer ellipses.
@@ -178,6 +181,59 @@ class Room3 {
     const r = rand(0.88, 1.12);
     this.tyres.push({ x: this.c.x + Math.cos(a) * 144 * r, y: this.c.y + Math.sin(a) * 58 * r, state: 'fall', t: 0 });
     SFX.tyreFall();
+  }
+
+  /** A War Boy enters the track ahead of Crouton. */
+  addBlocker() {
+    const p = this.player;
+    this.blockers.push({ prog: -this.angleOf(p.x, p.y) + 2.2, lane: 1.2, x: 0, y: 0, stun: 0, dir: 'right' });
+    SFX.whistle(2);
+  }
+
+  /** Blockers skate slowly ahead of Crouton and shift lanes to stay in her way. */
+  updateBlockers(dt) {
+    const p = this.player;
+    const pProg = -this.angleOf(p.x, p.y);
+    const pLane = clamp(TRACK.laneOf(p.x, p.y), 0.8, 1.2);
+    const ease = Math.max(0.5, 1 - this.fails * 0.1); // indulgence after failed attempts
+    this.blockers.forEach((b, i) => {
+      b.stun = Math.max(0, b.stun - dt);
+      const gap = Math.atan2(Math.sin(b.prog - pProg), Math.cos(b.prog - pProg)); // > 0: ahead of Crouton
+      if (b.stun <= 0) {
+        b.prog += (gap > 0 && gap < 1.2 ? 0.5 : 0.15) * dt;
+        // The second blocker aims slightly beside her so that they form a wall
+        const aim = clamp(pLane + (i ? 0.12 : 0), 0.8, 1.2);
+        if (gap > 0) b.lane += clamp(aim - b.lane, -0.3 * ease * dt, 0.3 * ease * dt);
+      }
+      const pos = TRACK.posAt(b.prog, b.lane);
+      const dx = pos.x - b.x;
+      const dy = pos.y - b.y;
+      if (b.x && Math.hypot(dx, dy) > 0.05) b.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      b.x = pos.x;
+      b.y = pos.y;
+      if (b.stun > 0) return;
+      const d = Math.hypot(p.x - b.x, (p.y - b.y) * 1.4);
+      if (d >= 13) return;
+      // Contact: Crouton bounces off, the blocker is dazed and lets her through
+      const nx = (p.x - b.x) / (d || 1);
+      const ny = (p.y - b.y) / (d || 1);
+      p.vx = nx * 90;
+      p.vy = ny * 70;
+      p.slow = 0.5;
+      p.boost = 0;
+      b.stun = 1.8;
+      SFX.hit();
+      FX.shake(3, 0.25);
+      FX.burst((p.x + b.x) / 2, b.y + PLAY_Y - 10, 12, ['#fff', '#ffe14d', '#ff3b3b'], { speed: 80 });
+      FX.floatText('BLOQUÉE !', p.x, p.y + PLAY_Y - 26, { color: '#ff3b3b' });
+    });
+  }
+
+  drawBlocker(ctx, b) {
+    Gfx.shadow(ctx, b.x, b.y, 11, 4);
+    const wob = b.stun > 0 ? Math.round(Math.sin(this.t * 20)) : 0;
+    ctx.drawImage(Sprites.derby.warboy[b.dir][b.stun > 0 ? 0 : Math.floor(this.t * 5) % 4], Math.round(b.x - 8 + wob), Math.round(b.y - 20));
+    if (b.stun > 0) Font.draw(ctx, '★', b.x - 2 + Math.cos(this.t * 8) * 7, b.y - 28, { color: '#ffe14d' });
   }
 
   updateTyres(dt) {
@@ -236,6 +292,7 @@ class Room3 {
 
     this.elapsed += dt;
     this.updateTyres(dt);
+    this.updateBlockers(dt);
     // Hazards
     this.oils.forEach((o) => {
       const inside = Math.hypot(p.x - o.x, (p.y - o.y) * 1.6) < o.r;
@@ -278,7 +335,12 @@ class Room3 {
       this.lap = lap;
       if (this.lap >= CONFIG.derbyLaps) return this.win();
       SFX.relic();
-      FX.showBanner(`TOUR ${this.lap + 1}/${CONFIG.derbyLaps} !`, { scale: 2, rainbow: true, life: 1.2 });
+      const enters = CONFIG.derbyBlockers && (this.lap === 1 || this.lap === CONFIG.derbyLaps - 1);
+      if (enters) this.addBlocker();
+      FX.showBanner(`TOUR ${this.lap + 1}/${CONFIG.derbyLaps} !`, {
+        scale: 2, rainbow: true, life: 1.2, y: 88,
+        sub: enters ? (this.blockers.length > 1 ? 'Un DEUXIÈME War Boy entre en piste !' : 'Un War Boy entre en piste !') : null,
+      });
       SFX.crowd();
     }
     // Timer
@@ -353,12 +415,13 @@ class Room3 {
     ctx.drawImage(Sprites.lightning, cx + 62, cy - 12);
     Font.draw(ctx, 'ÉCLAIR', cx + 66, cy + 5, { align: 'center', color: '#ffe14d', shadow: '#000' });
     Font.draw(ctx, '= TURBO', cx + 66, cy + 14, { align: 'center', color: '#ffe14d', shadow: '#000' });
-    // Tyres on the ground and the player, sorted by depth
+    // Tyres on the ground, blockers and the player, sorted by depth
     const ground = this.tyres.filter((t) => t.state === 'ground');
     const blinkOut = (t) => t.life - t.t < 1 && Math.floor(this.t * 10) % 2;
-    ground.filter((t) => t.y <= this.player.y).forEach((t) => blinkOut(t) || drawTyre(ctx, t.x, t.y));
-    this.player.draw(ctx);
-    ground.filter((t) => t.y > this.player.y).forEach((t) => blinkOut(t) || drawTyre(ctx, t.x, t.y));
+    const things = ground.map((t) => ({ y: t.y, draw: () => blinkOut(t) || drawTyre(ctx, t.x, t.y) }));
+    this.blockers.forEach((b) => b.x && things.push({ y: b.y, draw: () => this.drawBlocker(ctx, b) }));
+    things.push({ y: this.player.y, draw: () => this.player.draw(ctx) });
+    things.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
     // Tyres still falling from the sky
     this.tyres.forEach((t) => {
       if (t.state !== 'fall') return;

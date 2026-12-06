@@ -210,6 +210,37 @@ class RelicModal {
   }
 }
 
+/* ---------------- Quad skates pop-up (SAS 1) ---------------- */
+class SkatesModal {
+  constructor() { this.t = 0; this.pausesGame = true; }
+  onOpen() { SFX.pickup(); SFX.sparkle(); SFX.relic(); FX.flash('#fff', 0.3); }
+  update(dt) {
+    this.t += dt;
+    if (this.t % 0.3 < dt) FX.confetti(2);
+    if (this.t > 1 && confirmPressed()) { SFX.confirm(); UI.close(this); }
+  }
+  draw(ctx) {
+    const t = this.t;
+    ctx.fillStyle = 'rgba(10,6,20,0.85)';
+    ctx.fillRect(0, 0, W, H);
+    Gfx.panel(ctx, 50, 22, W - 100, 172, { bg: '#2a1d4a', inner: RAINBOW[Math.floor(t * 8) % 6] });
+    Font.draw(ctx, 'PATINS QUAD !', W / 2, 34, { align: 'center', scale: 2, rainbow: true, shadow: '#000', wave: 1 });
+    for (let i = 0; i < 12; i++) {
+      const a = t + (i * Math.PI) / 6;
+      const r = 62 + Math.sin(t * 4 + i) * 5;
+      Gfx.rect(ctx, W / 2 + Math.cos(a) * r * 1.5, 98 + Math.sin(a) * r * 0.62, 3, 3, RAINBOW[i % 6]);
+    }
+    // The pair, popping in at 7x
+    const k = Math.min(1, t * 4);
+    const s = Math.max(1, Math.round(7 * k));
+    const by = Math.round(Math.sin(t * 3) * 3);
+    ctx.drawImage(Sprites.skates, W / 2 - 9 * s, 92 - 5 * s + by, 14 * s, 10 * s);
+    ctx.drawImage(Sprites.skates, W / 2 - 4 * s, 104 - 5 * s + by, 14 * s, 10 * s);
+    Font.draw(ctx, 'Tu retrouves tes PATINS ! Vitesse x2 !', W / 2, 156, { align: 'center', color: '#ffffff' });
+    if (t > 1 && Math.floor(t * 2.5) % 2 === 0) Font.draw(ctx, '(ESPACE / A : les chausser)', W / 2, 174, { align: 'center', color: '#9be7ff' });
+  }
+}
+
 /* ---------------- Shout modal (APPEL DE LA MEUTE) ---------------- */
 class ShoutModal {
   constructor() { this.t = 0; this.pausesGame = true; }

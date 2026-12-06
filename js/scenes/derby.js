@@ -19,7 +19,7 @@ const DERBY = {
 const DERBY_CHARS = [
   { id: 'crouton', name: 'CROUTON', spd: 4, agi: 4, pow: 3, desc: 'La légende des Terres Désolées : équilibrée et redoutable.' },
   { id: 'paillette', name: 'PAILLETTE', spd: 5, agi: 3, pow: 2, desc: 'Rapide comme une paillette au vent, mais légère.' },
-  { id: 'mecano', name: 'LE MÉCANO', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
+  { id: 'mecano', name: 'MOLETTE', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
   { id: 'bot', name: 'BRICOLO-BOT', spd: 3, agi: 2, pow: 5, desc: 'Lourd à lancer, mais ses hip checks font trembler la piste.' },
 ];
 

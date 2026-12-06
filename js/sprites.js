@@ -96,14 +96,19 @@ const Sprites = (() => {
   };
 
   // ---------------- MECANOS REBELLES ----------------
+  // As tall as Crouton (20 px from the ground to the skull); mohawks stick out above.
   // Each rebel has a 2-frame front view (rooms) and a back view on skates (final battle).
   const MECH_PAL = { m: '#ff4fa3', s: '#8d5a3b', S: '#6b4029', k: '#222222', g: '#3ab7ff', e: '#111111', r: '#3a1010', t: '#2c2c2c', o: '#e67e22', O: '#b85f12', f: '#3a2a20', z: '#c0c8d0', W: '#f4f4f4', w: '#ffdd33' };
   const MECH_BODY = [
-    '...ttott', '..stoooo', '..sooOoo', '..soooOo', '..sooooo', '..sooooo', '....ooo.', '....ooo.',
-    '....ooo.', '....ooo.', '...ffff.', '...ffff.',
+    '...ttott', '..stoooo', '..sooOoo', '..soooOo', '..sooooo', '..sooooo', '...ooooo', '....ooo.',
+    '....ooo.', '....ooo.', '....ooo.', '....ooo.', '...ffff.', '...ffff.',
   ];
   const WRENCH = [[14, 9, 'z'], [15, 9, 'z'], [14, 10, 'z'], [14, 11, 'z'], [14, 12, 'z'], [13, 13, 'z'], [15, 13, 'z']];
-  const idle = (rows, pal) => [Gfx.fromMap(rows, pal), Gfx.fromMap(Gfx.liftCols(rows, 0, rows[0].length - 1, 1), pal)];
+  /** Breathing animation: the second frame stretches the body by one pixel. */
+  const idle = (rows, pal) => [
+    Gfx.fromMap(['.'.repeat(rows[0].length), ...rows], pal),
+    Gfx.fromMap([...rows.slice(0, 15), rows[14], ...rows.slice(15)], pal),
+  ];
   const skateBack = (rows, pal) => Gfx.fromMap(toSkates(rows), pal);
 
   // The first mechanic (pink mohawk, orange overalls)

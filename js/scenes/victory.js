@@ -75,9 +75,9 @@ class VictoryScene {
     const jump = Math.abs(Math.sin(t * 5)) * 6;
     ctx.drawImage(Sprites.crouton.skate.down[0], 90, 72 - jump, 32, 40);
     // Allies celebrating: the three rebel mechanics and the repaired Bricolo-Bot
-    ctx.drawImage(Sprites.chunli[Math.floor(t * 4) % 2], 10, 72 - Math.abs(Math.sin(t * 5 + 2)) * 5, 40, 40);
-    ctx.drawImage(Sprites.paillette[Math.floor(t * 4) % 2], 54, 72 - Math.abs(Math.sin(t * 5 + 0.8)) * 6, 32, 40);
-    ctx.drawImage(Sprites.mechanic[Math.floor(t * 4) % 2], W - 136, 72 - Math.abs(Math.sin(t * 5 + 1.5)) * 6, 32, 40);
+    ctx.drawImage(Sprites.chunli[Math.floor(t * 4) % 2], 10, 70 - Math.abs(Math.sin(t * 5 + 2)) * 5, 40, 42);
+    ctx.drawImage(Sprites.paillette[Math.floor(t * 4) % 2], 54, 66 - Math.abs(Math.sin(t * 5 + 0.8)) * 6, 32, 46);
+    ctx.drawImage(Sprites.mechanic[Math.floor(t * 4) % 2], W - 136, 66 - Math.abs(Math.sin(t * 5 + 1.5)) * 6, 32, 46);
     ctx.drawImage(Sprites.botFixed, W - 100, 72 - Math.abs(Math.sin(t * 5 + 3)) * 4, 32, 40);
     // Final text
     const lines = [
