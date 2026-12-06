@@ -29,16 +29,16 @@ const Sprites = (() => {
   ];
 
   /** Turn shoes into quad skates: white boots + wheels. */
-  function toSkates(rows) {
+  function toSkates(rows, boot = 'W', wheel = 'w', axle = 'k') {
     const out = rows.map((r) => [...r]);
     const n = out.length;
-    out[n - 2] = out[n - 2].map((c) => (c === 'f' ? 'W' : c));
+    out[n - 2] = out[n - 2].map((c) => (c === 'f' ? boot : c));
     const last = out[n - 1];
     for (let x = 0; x < last.length; x++) {
       if (last[x] !== 'f') continue;
       const startRun = x === 0 || last[x - 1] !== 'f';
       const endRun = x === last.length - 1 || last[x + 1] !== 'f';
-      last[x] = startRun || endRun ? 'w' : 'k';
+      last[x] = startRun || endRun ? wheel : axle;
     }
     return out.map((r) => r.join(''));
   }
@@ -84,6 +84,16 @@ const Sprites = (() => {
     '.....ppp.ppp....', '.....ppp.ppp....', '.....ppp.ppp....', '.....ffff.ffff..', '.....ffff.ffff..',
   ];
   const guard = character(gFront, gBack, gSide, GUARD_PAL);
+
+  // ---------------- Bonus derby skaters ----------------
+  // Teammates are palette swaps of Crouton (same purple team jersey); War Boys get red wheels.
+  const skaterOf = (pal) => character(toSkates(crFront), toSkates(crBack), toSkates(crSide), { ...CROUTON_PAL, ...pal });
+  const derby = {
+    crouton: crouton.skate,
+    paillette: skaterOf({ d: '#9b5cff', D: '#ff5fa2', b: '#ffe14d', s: '#e8b08a', S: '#c08a66', m: '#c0306a' }),
+    mecano: skaterOf({ d: '#ff4fa3', D: '#ff9ccc', b: '#3ab7ff', s: '#8d5a3b', S: '#6b4029', m: '#3a1010' }),
+    warboy: character(toSkates(gFront, 'W', 'r'), toSkates(gBack, 'W', 'r'), toSkates(gSide, 'W', 'r'), GUARD_PAL),
+  };
 
   // ---------------- MECANO REBELLE ----------------
   const MECH_PAL = { m: '#ff4fa3', s: '#8d5a3b', S: '#6b4029', k: '#222222', g: '#3ab7ff', e: '#111111', r: '#3a1010', t: '#2c2c2c', o: '#e67e22', O: '#b85f12', f: '#3a2a20', z: '#c0c8d0' };
@@ -267,7 +277,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, mechanic, queer, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, queer, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

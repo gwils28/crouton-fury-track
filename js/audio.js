@@ -131,6 +131,9 @@ const Audio8 = (() => {
       for (let i = 0; i < 5; i++) tone({ type: 'square', f: 1400 - i * 150, f2: 300, dur: 0.06, vol: 0.14, when: i * 0.07 });
       noise({ dur: 0.35, vol: 0.12, f: 5000, filter: 'highpass' });
     },
+    whistle: (n = 1) => {
+      for (let i = 0; i < n; i++) tone({ type: 'pulse12', f: 2300, f2: 2200, dur: n > 1 ? 0.14 : 0.45, vol: 0.13, vib: 60, when: i * 0.2 });
+    },
     tyreFall: () => tone({ type: 'triangle', f: 1200, f2: 200, dur: 0.9, vol: 0.1 }),
     thud: () => {
       tone({ type: 'triangle', f: 90, f2: 40, dur: 0.25, vol: 0.3 });

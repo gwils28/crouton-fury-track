@@ -1,6 +1,6 @@
 /*
  * Game core: scene state machine, transitions, main loop and screen scaling.
- * States: title -> intro -> room1..room5 -> battle -> victory.
+ * States: title -> intro -> room1..room5 -> battle -> victory, plus the bonus derby match.
  */
 const SCENES = {
   title: () => new TitleScene(),
@@ -12,6 +12,7 @@ const SCENES = {
   room5: () => new Room5(),
   battle: () => new BattleScene(),
   victory: () => new VictoryScene(),
+  derby: () => new DerbyScene(),
 };
 
 // Used by the pause menu "Choisir une salle" (Game Master / demo mode).
@@ -25,6 +26,7 @@ const ROOM_LIST = [
   { id: 'room5', label: 'SAS 5 : Trône', relics: 4 },
   { id: 'battle', label: 'Combat final', relics: 4 },
   { id: 'victory', label: 'Victoire', relics: 4 },
+  { id: 'derby', label: '★ BONUS : Match de derby', relics: 4, bonus: true },
 ];
 
 const Game = {
@@ -166,7 +168,7 @@ const Game = {
 
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, 0.05); // rAF time can precede boot time on the first frame
     last = now;
     // Never let an unexpected error freeze the game during the live event.
     try {

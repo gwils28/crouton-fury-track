@@ -8,6 +8,14 @@ class VictoryScene {
   }
   enter() {
     Game.relics = 4;
+    // Finishing the story unlocks the bonus derby match (remembered by the browser)
+    if (Bonus.unlock()) {
+      setTimeout(() => {
+        if (Game.scene !== this) return;
+        SFX.relic();
+        FX.showBanner('★ STAGE BONUS DÉBLOQUÉ ! ★', { scale: 2, rainbow: true, life: 3, y: 92, sub: 'Un match de roller derby t\'attend !' });
+      }, 2600);
+    }
     SFX.fanfare();
     setTimeout(() => { if (Game.scene === this) Audio8.music.play('victory'); }, 2300);
     FX.flash('#fff', 0.6);
@@ -15,8 +23,9 @@ class VictoryScene {
   help() { return Input.touchMode ? 'Touche un bouton en bas de l\'écran' : '◀ ▶ : choisir   ESPACE : valider'; }
   buttons() {
     return [
-      { label: 'Rejouer', x: W / 2 - 110, y: 186, w: 90, h: 13, fn: () => { Game.relics = 0; Game.goto('title'); } },
-      { label: 'Choisir une salle', x: W / 2 + 4, y: 186, w: 112, h: 13, fn: () => { const m = new PauseMenu(); m.mode = 'rooms'; UI.open(m); } },
+      { label: 'Rejouer', x: 40, y: 186, w: 70, h: 13, fn: () => { Game.relics = 0; Game.goto('title'); } },
+      { label: '★ Match bonus', x: 118, y: 186, w: 100, h: 13, fn: () => Game.goto('derby') },
+      { label: 'Choisir une salle', x: 226, y: 186, w: 116, h: 13, fn: () => { const m = new PauseMenu(); m.mode = 'rooms'; UI.open(m); } },
     ];
   }
   update(dt, blocked) {
@@ -30,7 +39,8 @@ class VictoryScene {
     }
     if (blocked || this.t < 2) return;
     const bs = this.buttons();
-    if (Input.pressed('left') || Input.pressed('right')) { this.sel ^= 1; SFX.select(); }
+    if (Input.pressed('left')) { this.sel = (this.sel + bs.length - 1) % bs.length; SFX.select(); }
+    if (Input.pressed('right')) { this.sel = (this.sel + 1) % bs.length; SFX.select(); }
     for (let i = 0; i < bs.length; i++) {
       const b = bs[i];
       if (Input.tapIn(b.x, b.y - 2, b.w, b.h + 2)) { this.sel = i; SFX.confirm(); return b.fn(); }

@@ -42,6 +42,24 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 
 À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !".
 
+## Stage bonus : match de roller derby
+
+Une fois l'aventure terminée (écran de victoire), un **match de roller derby contre l'ordinateur** se débloque. Le navigateur s'en souvient. On le lance depuis l'écran titre (« MATCH BONUS »), depuis l'écran de victoire ou depuis « Choisir une salle ».
+
+- **4 jammeuses au choix**, chacune avec ses caractéristiques (vitesse, agilité, puissance) :
+  - **Crouton** : équilibrée ;
+  - **Paillette** : la plus rapide ;
+  - **le Mécano** : le plus agile ;
+  - **Bricolo-Bot** : les hip checks les plus puissants.
+
+  Les deux bloqueuses de l'équipe sont deux des autres personnages.
+- **3 niveaux** de War Boys :
+  - **Recrue** : pour apprendre ;
+  - **Titulaire** : un match serré ;
+  - **Légende** : vraiment coriace.
+- **Règles simplifiées** : 1 jammeuse (étoile) et 2 bloqueuses par équipe, sens anti-horaire. Le premier passage à travers le pack ne rapporte rien, et la première jammeuse sortie devient **LEAD**. Ensuite, chaque tour pris à une bloqueuse adverse rapporte +1 point. Un match dure 3 jams de 45 s, avec un jam de prolongation en cas d'égalité.
+- **Commandes** : croix pour patiner, **A / Espace** pour un hip check, **B / X** pour que la LEAD arrête le jam.
+
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
 - Devinettes SAS 1 : **un roulement à billes** (Mécano Rebelle), puis **un arc-en-ciel** (Paillette).
@@ -52,7 +70,8 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
   - SAS 4 : la zone verte s'élargit et le curseur ralentit à chaque raté.
   - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. L'Appel de la Meute se débloque quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées).
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
-- Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`).
+- Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`, `derby`). `?scene=derby` ouvre le match bonus même s'il n'est pas encore débloqué.
+- Pour re-verrouiller le bonus (avant de prêter la tablette), effacer les données du site dans le navigateur.
 
 ## Personnaliser
 
@@ -71,7 +90,8 @@ js/gfx.js           sprites depuis des matrices de pixels, particules, secousses
 js/sprites.js       pixel art des personnages, objets, tuiles, boss procédural
 js/ui.js            dialogues, choix multiples, modale relique, digicode, pause, HUD
 js/world.js         héroïne, entités, salles en tuiles (collisions, interactions)
-js/scenes/*.js      titre + intro, SAS 1 à 5, combat, victoire
+js/track.js         piste ovale de roller derby (géométrie, rails, décor), partagée par le SAS 3 et le bonus
+js/scenes/*.js      titre + intro, SAS 1 à 5, combat, victoire, match bonus (derby.js)
 js/main.js          machine à états, transitions, boucle de jeu
 ```
 

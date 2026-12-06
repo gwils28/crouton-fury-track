@@ -66,13 +66,11 @@ class Room3 {
     this.title = 'SAS 3 : L\'ARÈNE DU ROLLER DERBY';
     this.hud = true;
     this.t = 0;
-    this.c = { x: 192, y: 88 }; // track centre (room-local)
-    this.outer = { rx: 182, ry: 86 };
-    this.inner = { rx: 106, ry: 34 };
+    this.c = TRACK.c; // track centre (room-local)
     this.fails = 0;
     this.state = 'intro'; // intro | countdown | race | fail | win
     this.player = new Player(0, 0, true);
-    this.crowd = this.makeCrowd();
+    this.crowd = TRACK.makeCrowd();
     this.resetRace();
   }
 
@@ -80,25 +78,7 @@ class Room3 {
     return CONFIG.derbyTimeLimit + Math.floor(this.fails / 2) * CONFIG.derbyBonusTime;
   }
 
-  makeCrowd() {
-    const rng = seeded(42);
-    const out = [];
-    for (let i = 0; i < 260 && out.length < 90; i++) {
-      const x = 4 + rng() * (W - 8);
-      const y = 4 + rng() * (PLAY_H - 10);
-      if (this.k(x, y, this.outer) < 1.12) continue;
-      out.push({ x, y, col: pick(['#ff5fa2', '#3ab7ff', '#ffe14d', '#3ddc84', '#ff9f1c', '#b685ff', '#ece6da']), ph: rng() * 6 });
-    }
-    return out;
-  }
-
-  /** Normalised ellipse radius of a point. */
-  k(x, y, e) {
-    return Math.hypot((x - this.c.x) / e.rx, (y - this.c.y) / e.ry);
-  }
-  angleOf(x, y) {
-    return Math.atan2((y - this.c.y) / 58, (x - this.c.x) / 144);
-  }
+  angleOf(x, y) { return TRACK.angleOf(x, y); }
 
   resetRace() {
     const p = this.player;
@@ -169,27 +149,7 @@ class Room3 {
   moveEntity(p, dx, dy) {
     p.x += dx;
     p.y += dy;
-    const fix = (e, inside) => {
-      const k = this.k(p.x, p.y, e);
-      if (inside ? k <= 1 : k >= 1) return;
-      const ox = p.x - this.c.x;
-      const oy = p.y - this.c.y;
-      p.x = this.c.x + ox / k;
-      p.y = this.c.y + oy / k;
-      // remove the normal velocity component (slide along the rail)
-      let nx = ox / (e.rx * e.rx);
-      let ny = oy / (e.ry * e.ry);
-      const nl = Math.hypot(nx, ny) || 1;
-      nx /= nl; ny /= nl;
-      const vn = p.vx * nx + p.vy * ny;
-      if ((inside && vn > 0) || (!inside && vn < 0)) {
-        if (Math.abs(vn) > 70) { SFX.bonk(); FX.shake(1, 0.1); }
-        p.vx -= vn * nx * 1.3;
-        p.vy -= vn * ny * 1.3;
-      }
-    };
-    fix({ rx: this.outer.rx - 6, ry: this.outer.ry - 6 }, true);
-    fix({ rx: this.inner.rx + 5, ry: this.inner.ry + 5 }, false);
+    TRACK.confine(p);
     // Landed tyres are solid obstacles
     for (const t of this.tyres) {
       if (t.state !== 'ground') continue;
@@ -359,47 +319,8 @@ class Room3 {
     ctx.save();
     ctx.translate(0, PLAY_Y);
     const { x: cx, y: cy } = this.c;
-    // Arena floor and crowd
-    Gfx.rect(ctx, 0, 0, W, PLAY_H, '#231a2e');
-    for (let y = 0; y < PLAY_H; y += 8) Gfx.rect(ctx, 0, y, W, 1, '#2a2036');
     const cheer = this.state === 'race' && this.player.boost > 0 ? 3 : 1;
-    this.crowd.forEach((s) => {
-      const b = Math.round(Math.abs(Math.sin(this.t * 4 * cheer + s.ph)) * 2);
-      Gfx.rect(ctx, s.x, s.y - b, 3, 4, s.col);
-      Gfx.rect(ctx, s.x + 0.5, s.y - 3 - b, 2, 2, '#d39a6a');
-      if (cheer > 1 && Math.sin(this.t * 8 + s.ph) > 0.6) Gfx.rect(ctx, s.x - 1, s.y - 5 - b, 1, 2, '#d39a6a');
-    });
-    // Track surface
-    const ell = (e, fill, stroke, lw = 1) => {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, e.rx, e.ry, 0, 0, Math.PI * 2);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    };
-    ell({ rx: this.outer.rx + 3, ry: this.outer.ry + 3 }, '#ffe14d');
-    ell(this.outer, '#5a5560');
-    ell({ rx: this.outer.rx - 2, ry: this.outer.ry - 2 }, '#6d6874');
-    ell({ rx: (this.outer.rx + this.inner.rx) / 2, ry: (this.outer.ry + this.inner.ry) / 2 }, null, 'rgba(255,255,255,0.12)');
-    ell({ rx: this.inner.rx + 2, ry: this.inner.ry + 2 }, '#ff3b3b');
-    ell(this.inner, '#2a1d3a');
-    // Infield decor: rainbow arc logo
-    RAINBOW.forEach((col, i) => {
-      ctx.strokeStyle = col;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 22, 40 - i * 3, 22 - i * 3, 0, Math.PI, Math.PI * 2);
-      ctx.stroke();
-    });
-    // Start / finish line (jammer line) at the bottom straight
-    for (let i = 0; i < 26; i++) {
-      const yy = cy + this.inner.ry + 4 + i * 2;
-      if (yy > cy + this.outer.ry - 2) break;
-      Gfx.rect(ctx, 160, yy, 2, 2, i % 2 ? '#fff' : '#111');
-      Gfx.rect(ctx, 162, yy, 2, 2, i % 2 ? '#111' : '#fff');
-    }
-    // Direction arrows
-    [[cx + 144, cy, '▲'], [cx - 144, cy, '▼'], [cx, cy - 60, '◀'], [cx + 40, cy + 60, '▶']].forEach(([ax, ay, g]) => {
-      Font.draw(ctx, g, ax, ay - 3, { align: 'center', color: 'rgba(255,255,255,0.35)' });
-    });
+    TRACK.draw(ctx, this.t, this.crowd, cheer);
     // Oil and bolts
     this.oils.forEach((o) => drawOil(ctx, o.x, o.y, o.r));
     // Falling tyre warnings: a growing shadow and a blinking marker

@@ -70,10 +70,26 @@ class TitleScene {
     this.pausable = false;
     this.player = new Player(-30, 180, true);
     this.player.dir = 'right';
+    this.menuSel = 0;
   }
   enter() { Audio8.music.play('title'); }
   help() {
+    if (Bonus.unlocked) return Input.touchMode ? 'Touche ton choix' : '▲ ▼ : choisir   ESPACE : valider   F : plein écran';
     return Input.touchMode ? 'Touche l\'écran pour démarrer' : 'ESPACE / ENTRÉE : démarrer   F : plein écran   M : son';
+  }
+  /** Start menu, shown once the bonus stage is unlocked. */
+  menuRect(i) { return { x: W / 2 - 100, y: 136 + i * 16, w: 200, h: 14 }; }
+  startStory() {
+    Audio8.init();
+    SFX.confirm();
+    Game.relics = 0;
+    Game.goto('intro');
+  }
+  startBonus() {
+    Audio8.init();
+    SFX.confirm();
+    Game.relics = 4;
+    Game.goto('derby');
   }
   update(dt, blocked) {
     this.t += dt;
@@ -93,12 +109,16 @@ class TitleScene {
       UI.open(m);
       return;
     }
-    if (Input.pressed('a') || Input.anyTap()) {
-      Audio8.init();
-      SFX.confirm();
-      Game.relics = 0;
-      Game.goto('intro');
+    if (Bonus.unlocked) {
+      if (Input.pressed('up') || Input.pressed('down')) { this.menuSel ^= 1; SFX.select(); }
+      for (let i = 0; i < 2; i++) {
+        const r = this.menuRect(i);
+        if (Input.tapIn(r.x, r.y - 2, r.w, r.h)) { this.menuSel = i; return i ? this.startBonus() : this.startStory(); }
+      }
+      if (Input.pressed('a')) return this.menuSel ? this.startBonus() : this.startStory();
+      return;
     }
+    if (Input.pressed('a') || Input.anyTap()) this.startStory();
   }
   draw(ctx) {
     drawWasteland(ctx, this.t);
@@ -115,9 +135,21 @@ class TitleScene {
     Font.draw(ctx, 'FURY TRACK', W / 2, 72 + bob, { align: 'center', scale: 3, color: '#ffe14d', shadow: '#b0142a' });
     Gfx.rect(ctx, W / 2 - 96, 99, 192, 13, 'rgba(18,14,28,0.8)');
     Font.draw(ctx, "- L'Évasion de la Citadelle -", W / 2, 102, { align: 'center', color: '#ffffff', shadow: '#000' });
-    if (Math.floor(this.t * 2) % 2 === 0) {
-      const msg = Input.touchMode ? 'Touche l\'écran pour démarrer' : 'Appuie sur ESPACE pour démarrer';
-      Font.draw(ctx, msg, W / 2, 150, { align: 'center', scale: 1, color: '#ffffff', shadow: '#000' });
+    if (Bonus.unlocked) {
+      ['NOUVELLE PARTIE', '★ MATCH BONUS : ROLLER DERBY ★'].forEach((label, i) => {
+        const r = this.menuRect(i);
+        const on = i === this.menuSel;
+        Gfx.rect(ctx, r.x, r.y - 2, r.w, r.h, on ? 'rgba(255,225,77,0.95)' : 'rgba(18,14,28,0.8)');
+        Font.draw(ctx, label, W / 2, r.y + 1, { align: 'center', color: on ? '#120e1c' : '#ffffff', rainbow: !on && i === 1 });
+      });
+    } else {
+      if (Math.floor(this.t * 2) % 2 === 0) {
+        const msg = Input.touchMode ? 'Touche l\'écran pour démarrer' : 'Appuie sur ESPACE pour démarrer';
+        Font.draw(ctx, msg, W / 2, 150, { align: 'center', scale: 1, color: '#ffffff', shadow: '#000' });
+      }
+      const lock = '🔒 Stage bonus : termine l\'aventure pour le débloquer';
+      Gfx.rect(ctx, W / 2 - Font.width(lock) / 2 - 4, 165, Font.width(lock) + 8, 12, 'rgba(18,14,28,0.85)');
+      Font.draw(ctx, lock, W / 2, 168, { align: 'center', color: '#c8b8ff' });
     }
     Font.draw(ctx, 'Choisir une salle (C)', W - 4, 188, { align: 'right', color: '#7a6a9a' });
     Font.draw(ctx, 'Secret Santa 2026 ♥', 4, 188, { color: '#7a6a9a' });

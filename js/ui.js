@@ -352,17 +352,21 @@ class PauseMenu {
     this.t = 0;
     this.mode = 'main';
   }
+  /** Rooms offered in "Choisir une salle": the bonus match only once unlocked. */
+  get rooms() { return ROOM_LIST.filter((r) => !r.bonus || Bonus.unlocked); }
   get items() {
-    if (this.mode === 'rooms') return ROOM_LIST.map((r) => r.label).concat(['◀ Retour']);
+    if (this.mode === 'rooms') return this.rooms.map((r) => r.label).concat(['◀ Retour']);
     return ['Reprendre', 'Recommencer la salle', 'Choisir une salle', `Son : ${Audio8.muted ? 'NON' : 'OUI'}`, `Musique : ${Audio8.musicOn ? 'OUI' : 'NON'}`, 'Plein écran'];
   }
-  itemRect(i) { return { x: 110, y: 52 + i * 15, w: 164, h: 14 }; }
+  get step() { return this.mode === 'rooms' ? 13 : 15; }
+  itemRect(i) { return { x: 110, y: (this.mode === 'rooms' ? 44 : 52) + i * this.step, w: 164, h: this.step - 1 }; }
   activate(i) {
     SFX.confirm();
     if (this.mode === 'rooms') {
-      if (i >= ROOM_LIST.length) { this.mode = 'main'; this.sel = 2; return; }
+      const rooms = this.rooms;
+      if (i >= rooms.length) { this.mode = 'main'; this.sel = 2; return; }
       UI.close(this);
-      Game.jump(ROOM_LIST[i].id);
+      Game.jump(rooms[i].id);
       return;
     }
     switch (i) {
@@ -394,8 +398,9 @@ class PauseMenu {
     ctx.fillStyle = 'rgba(10,6,20,0.75)';
     ctx.fillRect(0, 0, W, H);
     const items = this.items;
-    Gfx.panel(ctx, 96, 22, 192, 38 + items.length * 15);
-    Font.draw(ctx, this.mode === 'rooms' ? 'CHOISIR UNE SALLE' : 'PAUSE', W / 2, 32, { align: 'center', color: '#b0142a' });
+    const top = this.mode === 'rooms' ? 18 : 22;
+    Gfx.panel(ctx, 96, top, 192, (this.mode === 'rooms' ? 34 : 38) + items.length * this.step);
+    Font.draw(ctx, this.mode === 'rooms' ? 'CHOISIR UNE SALLE' : 'PAUSE', W / 2, top + 10, { align: 'center', color: '#b0142a' });
     items.forEach((it, i) => {
       const r = this.itemRect(i);
       const on = i === this.sel;
