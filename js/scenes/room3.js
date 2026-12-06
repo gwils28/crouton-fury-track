@@ -29,39 +29,6 @@ function drawTyre(ctx, x, y) {
   Gfx.rect(ctx, x - 7, y - 12, 4, 1, '#6a6474');
 }
 
-/** Pre-race card: what the puddles, bolts and tyres do, with their pictures. */
-class DerbyLegend {
-  constructor() { this.t = 0; this.pausesGame = true; }
-  update(dt) {
-    this.t += dt;
-    if (this.t > 0.6 && confirmPressed()) { SFX.confirm(); UI.close(this); }
-  }
-  draw(ctx) {
-    const t = this.t;
-    ctx.fillStyle = 'rgba(10,6,20,0.85)';
-    ctx.fillRect(0, 0, W, H);
-    Gfx.panel(ctx, 30, 22, W - 60, 168, { bg: '#2a2236', inner: '#ff9f1c', border: '#5a3a10' });
-    Font.draw(ctx, 'RÈGLES DU TRACK', W / 2, 32, { align: 'center', scale: 2, color: '#ffe14d', shadow: '#000' });
-    const row = (y, icon, title, col, line) => {
-      icon(70, y + 8);
-      Font.draw(ctx, title, 100, y, { color: col, shadow: '#000' });
-      Font.draw(ctx, line, 100, y + 11, { color: '#e8e0f8' });
-    };
-    row(52, (x, y) => drawOil(ctx, x, y, 11), "FLAQUE NOIRE = HUILE", '#c8c0e0', 'Tu glisses et tu RALENTIS. Contourne-la !');
-    row(81, (x, y) => ctx.drawImage(Sprites.lightning, x - 8, y - 14 + Math.round(Math.sin(t * 5) * 2), 16, 24), 'ÉCLAIR ARC-EN-CIEL = TURBO', '#ffe14d', 'Fonce dessus : vitesse x1,6 !');
-    row(110, (x, y) => {
-      const blink = Math.floor(t * 4) % 2;
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.beginPath(); ctx.ellipse(x - 14, y + 4, 9, 5, 0, 0, 7); ctx.fill();
-      if (blink) Font.draw(ctx, '!', x - 15, y - 4, { color: '#ff3b3b' });
-      drawTyre(ctx, x + 10, y + 6);
-    }, 'OMBRE = PNEU GÉANT QUI TOMBE', '#ff3b3b', "Écarte-toi ! Puis contourne le pneu.");
-    row(139, (x, y) => ctx.drawImage(Sprites.derby.warboy.left[Math.floor(t * 5) % 4], x - 8, y - 10), 'WAR BOYS = BLOQUEURS', '#ff9f1c', 'Dès le 2e tour. Feinte et déborde-les !');
-    if (t > 0.6 && Math.floor(t * 2.5) % 2 === 0) {
-      Font.draw(ctx, '(ESPACE / A : en piste !)', W / 2, 175, { align: 'center', color: '#9be7ff' });
-    }
-  }
-}
 class Room3 {
   constructor() {
     this.title = 'SAS 3 : L\'ARÈNE DU ROLLER DERBY';
@@ -113,16 +80,7 @@ class Room3 {
     const tok = Game.token;
     await Game.wait(0.6);
     const sp = { speaker: 'PATRIARCAT-MAX' };
-    await UI.say([
-      `Ha ! Personne n'a jamais bouclé ${CONFIG.derbyLaps} tours de MON track en moins de ${CONFIG.derbyTimeLimit} secondes !`,
-      'Dans le sens ANTI-HORAIRE, petite patineuse. Montre-moi ce que tu vaux... si tu l\'oses !',
-      "Les FLAQUES NOIRES sur la piste ? C'est de l'HUILE de vidange. Tu vas glisser et ramer, hé hé !",
-      "Les ÉCLAIRS ARC-EN-CIEL ? Ces maudits rebelles les ont semés partout. Fonce dessus et tu as un TURBO. Grr... je n'aurais jamais dû te le dire !",
-      "Et mes War Boys vont te jeter des PNEUS GÉANTS depuis les tribunes ! Quand une OMBRE apparaît, c'est qu'un pneu arrive...",
-      'Et si par miracle tu finis un tour... mes meilleurs BLOQUEURS entreront en piste. Un, puis DEUX !',
-    ], sp);
-    if (tok !== Game.token) return;
-    await UI.open(new DerbyLegend());
+    await UI.say(`${CONFIG.derbyLaps} tours, ${CONFIG.derbyTimeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi. Le reste, tu le découvriras en roulant...`, sp);
     if (tok !== Game.token) return;
     this.countdown();
   }

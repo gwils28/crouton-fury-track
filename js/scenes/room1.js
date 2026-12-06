@@ -251,7 +251,7 @@ class Room1 extends TopDownRoom {
     const text = {
       paillette: 'PAILLETTE est près de la table. Rien ne brille ici sans qu\'elle le sache !',
       sneak: 'Le garde compte jusqu\'à trois, puis il regarde. Quand il regarde, tu es une statue !',
-      chunli: 'CHUN-LI t\'attend devant la porte. Il a l\'air sévère, mais il tricote.',
+      chunli: 'CHUN-LI t\'attend devant la porte.',
       done: 'Fonce, camarade ! Et que la glisse soit avec toi !',
     }[this.stage];
     if (text) await UI.say(text, { speaker: 'MOLETTE' });
@@ -321,7 +321,7 @@ class Room1 extends TopDownRoom {
     FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 24, RAINBOW, { speed: 80 });
     // Step aside, away from the player
     await this.walk(this.chunli, 342, this.player.y > this.chunli.y ? 66 : 130, 0.4);
-    await UI.say('Au moment le plus critique, CRIE : les MÉCANOS REBELLES QUEER seront là. Parole de tricoteur.', sp);
+    await UI.say('Au moment le plus critique, CRIE : les MÉCANOS REBELLES QUEER seront là. Promis.', sp);
     await UI.open(new RelicModal(1));
     this.stage = 'done';
     this.exit.active = true;
