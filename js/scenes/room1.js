@@ -1,4 +1,4 @@
-/* SAS 1 : La Cellule de la Rouille (tutorial + riddle). */
+/* SAS 1 : La Cellule de la Rouille (tutorial + two riddles). */
 class Room1 extends TopDownRoom {
   constructor() {
     super('SAS 1 : LA CELLULE DE LA ROUILLE', [
@@ -38,7 +38,13 @@ class Room1 extends TopDownRoom {
       ix: 200, iy: 86, range: 22, promptY: 26,
       interact: () => this.talkMechanic(),
     });
-    this.entities.push(this.skates, this.mechanic);
+    // Paillette, the queer rebel guarding the exit door (second riddle)
+    this.paillette = new Entity({
+      x: 340, y: 100, sprite: Sprites.queer, bubble: false, hw: 6, hh: 4, range: 22,
+      interact: () => this.talkPaillette(),
+    });
+    this.entities.push(this.skates, this.mechanic, this.paillette);
+    this.gateOpen = false;
 
     this.triggers.push({
       x: 124, y: 112, w: 24, h: 18, active: true, once: true,
@@ -70,6 +76,7 @@ class Room1 extends TopDownRoom {
 
   help() {
     if (!this.player.skates) return 'Trouve tes PATINS QUAD : marche sur l\'objet brillant !';
+    if (this.gateOpen && !this.solved) return 'Parle à PAILLETTE, devant la porte de sortie';
     return null;
   }
 
@@ -91,6 +98,10 @@ class Room1 extends TopDownRoom {
       await UI.say('Fonce, camarade ! La sortie est à droite. Et que la glisse soit avec toi !', sp);
       return;
     }
+    if (this.gateOpen) {
+      await UI.say('Va voir PAILLETTE près de la porte de sortie. Elle a sa propre énigme !', sp);
+      return;
+    }
     if (!this.player.skates) {
       await UI.say("Psst ! Pas de patins, pas de discussion. Chausse-les d'abord, ils brillent au fond de ta cellule !", sp);
       return;
@@ -110,8 +121,42 @@ class Room1 extends TopDownRoom {
       else await UI.say("Un croûton rassis ?! Hé ! La seule Crouton ici, c'est TOI. Et tu n'es pas rassise. Réessaie !", sp);
     }
     SFX.confirm();
-    await UI.say(['EXACT ! Un roulement à billes ! Tu es des nôtres.', "Je t'ouvre la grille. Fonce !"], sp);
+    await UI.say(['EXACT ! Un roulement à billes ! Tu es des nôtres.', "Je t'ouvre la grille. Mais la porte de sortie, c'est PAILLETTE qui la garde..."], sp);
     await this.openGate();
+    this.gateOpen = true;
+    this.paillette.bubble = true;
+    await UI.say("Ma camarade PAILLETTE, rebelle queer et fière, t'attend devant la porte. Elle a aussi une devinette pour toi !", sp);
+  }
+
+  async talkPaillette() {
+    const sp = { speaker: 'PAILLETTE' };
+    if (this.solved) {
+      await UI.say('Roule fièrement, Crouton ! La porte est ouverte !', sp);
+      return;
+    }
+    this.paillette.bubble = false;
+    await UI.say(["Salut, beauté ! Moi c'est PAILLETTE, rebelle queer et fière de l'être.", "La porte ne s'ouvre que pour celles et ceux qui connaissent nos couleurs..."], sp);
+    const options = ["Une flaque d'huile", 'Un feu tricolore', 'Un arc-en-ciel'];
+    for (;;) {
+      const c = await UI.choose(
+        "J'ai six couleurs et je ne range personne dans une case. On me brandit aux marches des fiertés, et après la pluie, je relie le ciel à la terre. Qui suis-je ?",
+        options, sp
+      );
+      if (c === 2) break;
+      SFX.error();
+      FX.shake(2, 0.2);
+      if (c === 0) await UI.say("Une flaque d'huile ?! Elle a des reflets irisés, je te l'accorde... mais non ! Réessaie !", sp);
+      else await UI.say("Un feu tricolore ? Trois couleurs, c'est la moitié du compte, chérie ! Réessaie !", sp);
+    }
+    SFX.confirm();
+    for (let i = 0; i < 4; i++) FX.confetti(6);
+    await UI.say(["OUI ! L'ARC-EN-CIEL ! Tu es des nôtres, et pour toujours.", 'Je te déverrouille la porte. Va, et roule fièrement !'], sp);
+    SFX.door();
+    FX.shake(3, 0.4);
+    this.setTile(23, 5, 'o');
+    FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 24, RAINBOW, { speed: 80 });
+    this.paillette.y = 128;
+    await Game.wait(0.3);
     await UI.open(new RelicModal(1));
     this.solved = true;
     this.exit.active = true;
@@ -126,7 +171,6 @@ class Room1 extends TopDownRoom {
       FX.burst(12 * TILE + 8, r * TILE + PLAY_Y + 8, 10, ['#8d8794', '#6d6a78', '#b0acbc'], { speed: 60 });
       await Game.wait(0.15);
     }
-    this.setTile(23, 5, 'o');
     // The mechanic steps aside
     this.mechanic.y = 60;
     this.mechanic.x = 232;

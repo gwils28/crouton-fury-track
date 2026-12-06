@@ -127,6 +127,15 @@ const Audio8 = (() => {
       noise({ dur: 1.4, vol: 0.15, f: 6000, f2: 500, filter: 'bandpass' });
     },
     charge: () => tone({ type: 'pulse25', f: 120, f2: 1800, dur: 1.1, vol: 0.14, vib: 30 }),
+    zap: () => {
+      for (let i = 0; i < 5; i++) tone({ type: 'square', f: 1400 - i * 150, f2: 300, dur: 0.06, vol: 0.14, when: i * 0.07 });
+      noise({ dur: 0.35, vol: 0.12, f: 5000, filter: 'highpass' });
+    },
+    tyreFall: () => tone({ type: 'triangle', f: 1200, f2: 200, dur: 0.9, vol: 0.1 }),
+    thud: () => {
+      tone({ type: 'triangle', f: 90, f2: 40, dur: 0.25, vol: 0.3 });
+      noise({ dur: 0.2, vol: 0.2, f: 500, filter: 'lowpass' });
+    },
     fanfare: () =>
       notes(
         [[523, 0, 0.12], [523, 0.13, 0.12], [523, 0.26, 0.12], [523, 0.4, 0.3], [415, 0.75, 0.3], [466, 1.1, 0.3], [523, 1.45, 0.2], [466, 1.68, 0.12], [523, 1.82, 0.7]],

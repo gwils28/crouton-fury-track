@@ -136,7 +136,11 @@ class Room2 extends TopDownRoom {
     this.frozen = false;
 
     const c = (col, row) => ({ x: col * TILE + 8, y: row * TILE + 12 });
-    this.guards = [new Guard(this, [c(8, 1), c(8, 9)], 0.2), new Guard(this, [c(16, 9), c(16, 1)], 1.4)];
+    this.guards = [
+      new Guard(this, [c(8, 1), c(8, 9)], 0.2),
+      new Guard(this, [c(12, 9), c(12, 1)], 2.6),
+      new Guard(this, [c(16, 9), c(16, 1)], 1.4),
+    ];
     this.entities.push(...this.guards);
 
     this.terminal = new Entity({
@@ -155,7 +159,7 @@ class Room2 extends TopDownRoom {
       this.frozen = true;
       await Game.wait(0.6);
       await UI.say([
-        'Le Couloir des War Boys. Deux gardes patrouillent... Évite leurs CÔNES DE VISION ROUGES !',
+        'Le Couloir des War Boys. Trois gardes patrouillent... Évite leurs CÔNES DE VISION ROUGES !',
         'Cache-toi derrière les caisses. Le TERMINAL au fond du couloir ouvre la porte.',
       ]);
       this.frozen = false;

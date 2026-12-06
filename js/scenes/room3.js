@@ -1,4 +1,66 @@
-/* SAS 3 : L'Arène du Roller Derby Post-Apo (timed laps, counter-clockwise). */
+/* SAS 3 : L'Arène du Roller Derby Post-Apo (timed laps, counter-clockwise, falling tyres). */
+
+/** Black oil puddle (slows the skater down). */
+function drawOil(ctx, x, y, r) {
+  ctx.fillStyle = '#0e0c12';
+  ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a2a6a';
+  ctx.beginPath(); ctx.ellipse(x - 2, y - 1, r * 0.4, r * 0.2, 0, 0, 7); ctx.fill();
+  Gfx.rect(ctx, x + 2, y - 2, 2, 1, '#8a7ae0');
+}
+
+/** Stack of two giant tyres, (x, y) = centre of the base. */
+function drawTyre(ctx, x, y) {
+  const ring = (cy) => {
+    ctx.fillStyle = '#0c0a10';
+    ctx.beginPath(); ctx.ellipse(x, cy + 2, 12, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2a2630';
+    ctx.beginPath(); ctx.ellipse(x, cy, 12, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#45404e';
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      Gfx.rect(ctx, x + Math.cos(a) * 10 - 1, cy + Math.sin(a) * 5.5, 2, 1, '#45404e');
+    }
+    ctx.fillStyle = '#120e16';
+    ctx.beginPath(); ctx.ellipse(x, cy, 5, 3, 0, 0, 7); ctx.fill();
+  };
+  ring(y - 2);
+  ring(y - 8);
+  Gfx.rect(ctx, x - 7, y - 12, 4, 1, '#6a6474');
+}
+
+/** Pre-race card: what the puddles, bolts and tyres do, with their pictures. */
+class DerbyLegend {
+  constructor() { this.t = 0; this.pausesGame = true; }
+  update(dt) {
+    this.t += dt;
+    if (this.t > 0.6 && confirmPressed()) { SFX.confirm(); UI.close(this); }
+  }
+  draw(ctx) {
+    const t = this.t;
+    ctx.fillStyle = 'rgba(10,6,20,0.85)';
+    ctx.fillRect(0, 0, W, H);
+    Gfx.panel(ctx, 30, 22, W - 60, 168, { bg: '#2a2236', inner: '#ff9f1c', border: '#5a3a10' });
+    Font.draw(ctx, 'RÈGLES DU TRACK', W / 2, 32, { align: 'center', scale: 2, color: '#ffe14d', shadow: '#000' });
+    const row = (y, icon, title, col, line) => {
+      icon(70, y + 8);
+      Font.draw(ctx, title, 100, y, { color: col, shadow: '#000' });
+      Font.draw(ctx, line, 100, y + 11, { color: '#e8e0f8' });
+    };
+    row(60, (x, y) => drawOil(ctx, x, y, 11), "FLAQUE NOIRE = HUILE", '#c8c0e0', 'Tu glisses et tu RALENTIS. Contourne-la !');
+    row(94, (x, y) => ctx.drawImage(Sprites.lightning, x - 8, y - 14 + Math.round(Math.sin(t * 5) * 2), 16, 24), 'ÉCLAIR ARC-EN-CIEL = TURBO', '#ffe14d', 'Fonce dessus : vitesse x1,6 !');
+    row(128, (x, y) => {
+      const blink = Math.floor(t * 4) % 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath(); ctx.ellipse(x - 14, y + 4, 9, 5, 0, 0, 7); ctx.fill();
+      if (blink) Font.draw(ctx, '!', x - 15, y - 4, { color: '#ff3b3b' });
+      drawTyre(ctx, x + 10, y + 6);
+    }, 'OMBRE = PNEU GÉANT QUI TOMBE', '#ff3b3b', "Écarte-toi ! Puis contourne le pneu.");
+    if (t > 0.6 && Math.floor(t * 2.5) % 2 === 0) {
+      Font.draw(ctx, '(ESPACE / A : en piste !)', W / 2, 170, { align: 'center', color: '#9be7ff' });
+    }
+  }
+}
 class Room3 {
   constructor() {
     this.title = 'SAS 3 : L\'ARÈNE DU ROLLER DERBY';
@@ -54,7 +116,9 @@ class Room3 {
     this.beepSec = -1;
     // Oil puddles (slow) and rainbow lightning (boost) on the track
     const onTrack = (a, r) => ({ x: this.c.x + Math.cos(a) * 144 * r, y: this.c.y + Math.sin(a) * 58 * r });
-    this.oils = [onTrack(-0.4, 1.05), onTrack(-2.2, 0.95), onTrack(2.6, 1.08), onTrack(0.9, 0.92)].map((o) => ({ ...o, r: 9 }));
+    this.oils = [onTrack(-0.4, 1.05), onTrack(-2.2, 0.95), onTrack(2.6, 1.08), onTrack(0.9, 0.92), onTrack(-1.6, 1.12), onTrack(1.6, 0.9)].map((o) => ({ ...o, r: 9 }));
+    this.tyres = [];
+    this.tyreT = 3;
     this.bolts = [onTrack(-1.2, 1.0), onTrack(-2.9, 1.0), onTrack(1.9, 1.02)].map((b) => ({ ...b, cd: 0 }));
   }
 
@@ -70,8 +134,12 @@ class Room3 {
     await UI.say([
       `Ha ! Personne n'a jamais bouclé ${CONFIG.derbyLaps} tours de MON track en moins de ${CONFIG.derbyTimeLimit} secondes !`,
       'Dans le sens ANTI-HORAIRE, petite patineuse. Montre-moi ce que tu vaux... si tu l\'oses !',
+      "Les FLAQUES NOIRES sur la piste ? C'est de l'HUILE de vidange. Tu vas glisser et ramer, hé hé !",
+      "Les ÉCLAIRS ARC-EN-CIEL ? Ces maudits rebelles les ont semés partout. Fonce dessus et tu as un TURBO. Grr... je n'aurais jamais dû te le dire !",
+      "Et mes War Boys vont te jeter des PNEUS GÉANTS depuis les tribunes ! Quand une OMBRE apparaît, c'est qu'un pneu arrive...",
     ], sp);
-    await UI.say('Évite les flaques d\'HUILE (glissantes !) et attrape les ÉCLAIRS ARC-EN-CIEL pour un turbo !');
+    if (tok !== Game.token) return;
+    await UI.open(new DerbyLegend());
     if (tok !== Game.token) return;
     this.countdown();
   }
@@ -94,7 +162,7 @@ class Room3 {
 
   help() {
     if (this.state === 'fail') return 'ESPACE / A : recommencer la course';
-    return 'Sens ANTI-HORAIRE !  Huile = glisse  Éclair arc-en-ciel = turbo';
+    return 'ANTI-HORAIRE !  Huile = lent  Éclair = turbo  Ombre = pneu';
   }
 
   // Track collision: keep the skater between the inner and outer ellipses.
@@ -122,6 +190,76 @@ class Room3 {
     };
     fix({ rx: this.outer.rx - 6, ry: this.outer.ry - 6 }, true);
     fix({ rx: this.inner.rx + 5, ry: this.inner.ry + 5 }, false);
+    // Landed tyres are solid obstacles
+    for (const t of this.tyres) {
+      if (t.state !== 'ground') continue;
+      const dx = p.x - t.x;
+      const dy = (p.y - t.y) * 1.6;
+      const d = Math.hypot(dx, dy) || 0.01;
+      const R = 14;
+      if (d >= R) continue;
+      const nx = dx / d;
+      const ny = dy / d;
+      p.x = t.x + nx * R;
+      p.y = t.y + (ny * R) / 1.6;
+      const vn = p.vx * nx + p.vy * ny;
+      if (vn < 0) {
+        if (vn < -60) { SFX.bonk(); FX.shake(1, 0.1); }
+        p.vx -= vn * nx * 1.4;
+        p.vy -= vn * ny * 1.4;
+      }
+    }
+  }
+
+  /** Drop a tyre on the track a bit ahead of the skater. */
+  spawnTyre() {
+    const p = this.player;
+    const a = this.angleOf(p.x, p.y) - rand(0.9, 1.7);
+    const r = rand(0.88, 1.12);
+    this.tyres.push({ x: this.c.x + Math.cos(a) * 144 * r, y: this.c.y + Math.sin(a) * 58 * r, state: 'fall', t: 0 });
+    SFX.tyreFall();
+  }
+
+  updateTyres(dt) {
+    const p = this.player;
+    if (CONFIG.derbyTyres) {
+      this.tyreT -= dt;
+      const live = this.tyres.filter((t) => t.state !== 'gone').length;
+      if (this.tyreT <= 0 && live < 2 + this.lap) {
+        this.spawnTyre();
+        this.tyreT = rand(1.6, 2.6) - this.lap * 0.3;
+      }
+    }
+    this.tyres.forEach((t) => {
+      t.t += dt;
+      if (t.state === 'fall' && t.t >= 1.1) {
+        t.state = 'ground';
+        t.t = 0;
+        t.life = rand(4.5, 6);
+        SFX.thud();
+        FX.shake(2, 0.2);
+        FX.burst(t.x, t.y + PLAY_Y, 14, ['#8a7a6a', '#5a5048', '#b0a090'], { speed: 60 });
+        // Landing on the skater: knocked aside and slowed, never stuck
+        const dx = p.x - t.x;
+        const dy = (p.y - t.y) * 1.6;
+        const d = Math.hypot(dx, dy);
+        if (d < 16) {
+          const nx = d > 0.5 ? dx / d : 0;
+          const ny = d > 0.5 ? dy / d : 1;
+          p.vx = nx * 160;
+          p.vy = ny * 100;
+          p.slow = 0.8;
+          p.boost = 0;
+          SFX.bonk();
+          FX.shake(4, 0.3);
+          FX.floatText('BOUM !', p.x, p.y + PLAY_Y - 26, { color: '#ff3b3b' });
+        }
+      } else if (t.state === 'ground' && t.t >= t.life) {
+        t.state = 'gone';
+        FX.burst(t.x, t.y + PLAY_Y - 6, 10, ['#2a2630', '#45404e'], { speed: 50 });
+      }
+    });
+    this.tyres = this.tyres.filter((t) => t.state !== 'gone');
   }
 
   update(dt, blocked) {
@@ -137,6 +275,7 @@ class Room3 {
     if (!racing) return;
 
     this.elapsed += dt;
+    this.updateTyres(dt);
     // Hazards
     this.oils.forEach((o) => {
       const inside = Math.hypot(p.x - o.x, (p.y - o.y) * 1.6) < o.r;
@@ -247,7 +386,7 @@ class Room3 {
     RAINBOW.forEach((col, i) => {
       ctx.strokeStyle = col;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 22, 60 - i * 3, 30 - i * 3, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(cx, cy + 22, 40 - i * 3, 22 - i * 3, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
     });
     // Start / finish line (jammer line) at the bottom straight
@@ -262,12 +401,18 @@ class Room3 {
       Font.draw(ctx, g, ax, ay - 3, { align: 'center', color: 'rgba(255,255,255,0.35)' });
     });
     // Oil and bolts
-    this.oils.forEach((o) => {
-      ctx.fillStyle = '#0e0c12';
-      ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r, o.r * 0.6, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#3a2a6a';
-      ctx.beginPath(); ctx.ellipse(o.x - 2, o.y - 1, o.r * 0.4, o.r * 0.2, 0, 0, 7); ctx.fill();
-      Gfx.rect(ctx, o.x + 2, o.y - 2, 2, 1, '#8a7ae0');
+    this.oils.forEach((o) => drawOil(ctx, o.x, o.y, o.r));
+    // Falling tyre warnings: a growing shadow and a blinking marker
+    this.tyres.forEach((t) => {
+      if (t.state !== 'fall') return;
+      const k = t.t / 1.1;
+      ctx.fillStyle = `rgba(0,0,0,${0.25 + k * 0.35})`;
+      ctx.beginPath(); ctx.ellipse(t.x, t.y, 4 + k * 9, 2 + k * 5, 0, 0, 7); ctx.fill();
+      if (Math.floor(this.t * 8) % 2) {
+        ctx.strokeStyle = '#ff3b3b';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(t.x, t.y, 14, 8, 0, 0, 7); ctx.stroke();
+      }
     });
     this.bolts.forEach((b) => {
       if (b.cd > 0) return;
@@ -280,10 +425,25 @@ class Room3 {
     Font.draw(ctx, 'PATRIARCAT-MAX', cx, cy - 32, { align: 'center', color: '#ff9f1c', shadow: '#000' });
     const left = Math.max(0, this.timeLimit - this.elapsed);
     const lapTxt = `TOUR ${Math.min(this.lap + 1, CONFIG.derbyLaps)}/${CONFIG.derbyLaps}`;
-    Font.draw(ctx, lapTxt, cx - 60, cy + 2, { align: 'center', scale: 1, color: '#ffffff', shadow: '#000' });
-    Font.draw(ctx, left.toFixed(1) + ' s', cx + 60, cy + 2, { align: 'center', scale: 1, color: left < 5 ? '#ff3b3b' : '#ffe14d', shadow: '#000' });
-    // Player
+    // Infield legend: what the puddles and the bolts do
+    drawOil(ctx, cx - 66, cy - 2, 8);
+    Font.draw(ctx, 'HUILE', cx - 66, cy + 5, { align: 'center', color: '#c8c0e0', shadow: '#000' });
+    Font.draw(ctx, '= LENT', cx - 66, cy + 14, { align: 'center', color: '#c8c0e0', shadow: '#000' });
+    ctx.drawImage(Sprites.lightning, cx + 62, cy - 12);
+    Font.draw(ctx, 'ÉCLAIR', cx + 66, cy + 5, { align: 'center', color: '#ffe14d', shadow: '#000' });
+    Font.draw(ctx, '= TURBO', cx + 66, cy + 14, { align: 'center', color: '#ffe14d', shadow: '#000' });
+    // Tyres on the ground and the player, sorted by depth
+    const ground = this.tyres.filter((t) => t.state === 'ground');
+    const blinkOut = (t) => t.life - t.t < 1 && Math.floor(this.t * 10) % 2;
+    ground.filter((t) => t.y <= this.player.y).forEach((t) => blinkOut(t) || drawTyre(ctx, t.x, t.y));
     this.player.draw(ctx);
+    ground.filter((t) => t.y > this.player.y).forEach((t) => blinkOut(t) || drawTyre(ctx, t.x, t.y));
+    // Tyres still falling from the sky
+    this.tyres.forEach((t) => {
+      if (t.state !== 'fall') return;
+      const k = t.t / 1.1;
+      drawTyre(ctx, t.x, t.y - (1 - k) * (1 - k) * 170);
+    });
     ctx.restore();
     // Big chrono at the top of the play area
     const chrono = `${lapTxt}   ${left.toFixed(1)} s`;

@@ -10,14 +10,14 @@ const CONFIG = {
   youngestRecruitAge: 2,
 
   // Room 3 derby race.
-  derbyLaps: 2,
-  derbyTimeLimit: 25, // seconds
+  derbyLaps: 3,
+  derbyTimeLimit: 34, // seconds
   derbyBonusTime: 10, // seconds added after every 2 failed attempts (indulgence)
+  derbyTyres: true, // giant tyres falling from the sky onto the track
 
   // Room 5 boss battle.
   bossMaxHp: 1000,
   heroMaxHp: 100,
-  ultimateUnlockTurn: 2, // number of turns before "APPEL DE LA MEUTE" is available (0 = immediately)
 
   // Audio defaults.
   masterVolume: 0.6,

@@ -97,6 +97,14 @@ const Sprites = (() => {
   );
   const mechanic = [Gfx.fromMap(mechRows, MECH_PAL), Gfx.fromMap(Gfx.liftCols(mechRows, 0, 15, 1), MECH_PAL)];
 
+  // ---------------- PAILLETTE, rebelle queer (rainbow mohawk, purple overalls, pride sash) ----------------
+  const QUEER_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
+  const queerRows = Gfx.patch(mechRows, [
+    [7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3'],
+    [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'], [10, 13, '1'], [11, 13, '2'],
+  ]);
+  const queer = [Gfx.fromMap(queerRows, QUEER_PAL), Gfx.fromMap(Gfx.liftCols(queerRows, 0, 15, 1), QUEER_PAL)];
+
   // ---------------- PATRIARCAT-MAX ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
   const maxRows = Gfx.patch(
@@ -259,7 +267,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, mechanic, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, mechanic, queer, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

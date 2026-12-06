@@ -1,6 +1,6 @@
 # CROUTON : FURY TRACK - L'Évasion de la Citadelle
 
-Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 8 à 12 minutes, à jouer en famille sur la TV (via une tablette projetée).
+Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 12 à 20 minutes, à jouer en famille sur la TV (via une tablette projetée).
 
 > An 2084. Le tyran **Immortan Rouille** a enfermé **Crouton** dans les geôles de sa *Citadelle du Roulement Grippé*. Elle doit traverser 5 SAS, récupérer les **4 Reliques Magnétiques** et libérer le légendaire **Gantelet d'Attraction**.
 
@@ -34,29 +34,29 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Étape | Contenu | Relique |
 |---|---|---|
 | Intro | 3 dialogues façon Pokémon | |
-| SAS 1 : La Cellule de la Rouille | Récupérer les patins quad, devinette du Mécano Rebelle | 1/4 |
-| SAS 2 : Le Couloir des War Boys | Infiltration (cônes de vision) + digicode | 2/4 |
-| SAS 3 : L'Arène du Roller Derby | 2 tours anti-horaires en moins de 25 s | 3/4 |
-| SAS 4 : L'Atelier des Locks & Boulons | Jauge de timing, 3 boulons de suite | 4/4 |
+| SAS 1 : La Cellule de la Rouille | Récupérer les patins quad, devinettes du Mécano Rebelle puis de Paillette | 1/4 |
+| SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes, cônes de vision) + digicode | 2/4 |
+| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 34 s, huile, turbos et pneus géants qui tombent du ciel | 3/4 |
+| SAS 4 : L'Atelier des Locks & Boulons | Jauge de timing, 4 boulons de suite | 4/4 |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
 À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !".
 
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
-- Devinette SAS 1 : **un roulement à billes**.
+- Devinettes SAS 1 : **un roulement à billes** (Mécano Rebelle), puis **un arc-en-ciel** (Paillette).
 - Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
 - Personne ne reste bloqué :
   - SAS 2 : après 3 alertes les gardes deviennent moins vigilants, après 6 ils s'endorment.
   - SAS 3 : +10 secondes toutes les 2 tentatives ratées, relance immédiate avec Espace.
   - SAS 4 : la zone verte s'élargit et le curseur ralentit à chaque raté.
-  - SAS 5 : Crouton ne peut pas tomber K.O. ; l'Appel de la Meute se débloque au 3e tour (réglable).
+  - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. L'Appel de la Meute se débloque quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées).
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
 - Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`).
 
 ## Personnaliser
 
-Tout se règle dans [`js/config.js`](js/config.js) : âge de la plus jeune recrue (donc le code), temps limite et bonus de la course, nombre de tours avant l'Appel de la Meute, PV, volume. Les couleurs de Crouton (peau, dreads, maillot, patins) sont dans la palette `CROUTON_PAL` de [`js/sprites.js`](js/sprites.js).
+Tout se règle dans [`js/config.js`](js/config.js) : âge de la plus jeune recrue (donc le code), nombre de tours, temps limite et bonus de la course, pneus qui tombent (on/off), PV, volume. Les couleurs de Crouton (peau, dreads, maillot, patins) sont dans la palette `CROUTON_PAL` de [`js/sprites.js`](js/sprites.js).
 
 ## Structure du code
 

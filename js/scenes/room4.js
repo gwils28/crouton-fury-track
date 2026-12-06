@@ -1,6 +1,7 @@
-/* SAS 4 : L'Atelier Clandestin des Locks & Boulons (timing gauge, 3 bolts). */
+/* SAS 4 : L'Atelier Clandestin des Locks & Boulons (timing gauge, 4 bolts). */
+const BOLT_COUNT = 4;
 
-/** Stardew-like timing gauge: press A when the cursor is inside the green zone, 3 times in a row. */
+/** Stardew-like timing gauge: press A when the cursor is inside the green zone, BOLT_COUNT times in a row. */
 class BoltGauge {
   constructor() {
     this.t = 0;
@@ -16,7 +17,7 @@ class BoltGauge {
     this.newZone();
   }
   get speed() {
-    const base = [0.75, 0.95, 1.15][Math.min(this.done, 2)];
+    const base = [0.75, 0.95, 1.15, 1.3][Math.min(this.done, 3)];
     return base * Math.max(0.55, 1 - this.misses * 0.08);
   }
   get zoneW() { return Math.min(0.34, 0.16 * (1 + this.misses * 0.25)); }
@@ -50,9 +51,9 @@ class BoltGauge {
       FX.sparks(bolt.x, bolt.y, 30);
       FX.shake(2, 0.2);
       this.flash = 0.3;
-      this.msg = ['SERRÉ !', 'BIEN SERRÉ !', 'PARFAIT !'][this.done - 1];
+      this.msg = ['SERRÉ !', 'BIEN SERRÉ !', 'EXCELLENT !', 'PARFAIT !'][this.done - 1];
       this.msgT = 1;
-      if (this.done >= 3) {
+      if (this.done >= BOLT_COUNT) {
         this.finished = true;
         this.endT = 0;
         SFX.relic();
@@ -75,7 +76,7 @@ class BoltGauge {
     const S = 4;
     const ox = 40;
     const oy = 48;
-    return [{ x: ox + 5.5 * S, y: oy + 10.5 * S }, { x: ox + 10.5 * S, y: oy + 10.5 * S }, { x: ox + 8 * S, y: oy + 12.5 * S }][i];
+    return [{ x: ox + 5.5 * S, y: oy + 10.5 * S }, { x: ox + 10.5 * S, y: oy + 10.5 * S }, { x: ox + 8 * S, y: oy + 12.5 * S }, { x: ox + 8 * S, y: oy + 8.5 * S }][i];
   }
 
   draw(ctx) {
@@ -86,17 +87,17 @@ class BoltGauge {
     // Big robot
     const spr = this.finished ? Sprites.botFixed : Sprites.botBroken;
     ctx.drawImage(spr, 40, 48, 64, 80);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < BOLT_COUNT; i++) {
       const b = this.boltPos(i);
       const tight = i < this.done;
       ctx.drawImage(tight ? Sprites.nut : Sprites.nutLoose, Math.round(b.x - 5), Math.round(b.y - 5 + (tight ? 0 : Math.sin(this.t * 10 + i) * 1.5)), 10, 10);
     }
     if (!this.finished && Math.random() < 0.08) FX.add({ x: rand(70, 110), y: 50, vy: -20, vx: rand(-5, 5), life: 0.8, size: 2, color: '#777' });
     // Bolt counter
-    for (let i = 0; i < 3; i++) {
-      ctx.drawImage(i < this.done ? Sprites.nut : Sprites.nutLoose, 170 + i * 22, 56, 14, 14);
+    for (let i = 0; i < BOLT_COUNT; i++) {
+      ctx.drawImage(i < this.done ? Sprites.nut : Sprites.nutLoose, 150 + i * 18, 56, 14, 14);
     }
-    Font.draw(ctx, `Boulons serrés : ${this.done}/3`, 240, 60, { color: '#ffffff' });
+    Font.draw(ctx, `Boulons serrés : ${this.done}/${BOLT_COUNT}`, 230, 60, { color: '#ffffff' });
     // Gauge
     const gx = 150, gy = 100, gw = 200, gh = 18;
     Gfx.rect(ctx, gx - 2, gy - 2, gw + 4, gh + 4, '#120e1c');
@@ -111,7 +112,7 @@ class BoltGauge {
       Font.draw(ctx, this.msg, gx + gw / 2, 130, { align: 'center', color: this.msg.startsWith('RATÉ') ? '#ff3b3b' : '#3ddc84', scale: this.msg.length > 14 ? 1 : 2 });
     }
     Font.draw(ctx, 'Appuie sur ESPACE / A quand le curseur', W / 2, 152, { align: 'center', color: '#c8c0e0' });
-    Font.draw(ctx, 'est dans la zone VERTE, 3 fois de suite !', W / 2, 164, { align: 'center', color: '#c8c0e0' });
+    Font.draw(ctx, `est dans la zone VERTE, ${BOLT_COUNT} fois de suite !`, W / 2, 164, { align: 'center', color: '#c8c0e0' });
   }
 }
 
@@ -194,8 +195,8 @@ class Room4 extends TopDownRoom {
       return;
     }
     this.bot.bubble = false;
-    await UI.say(['BZZ... krrr... b-b-boulons... desserrés... sys-tème... en... vrac...', '(Il faut resserrer ses 3 boulons principaux pour le redémarrer !)'], sp);
-    await UI.say('Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. Trois fois de suite !');
+    await UI.say(['BZZ... krrr... b-b-boulons... desserrés... sys-tème... en... vrac...', '(Il faut resserrer ses 4 boulons principaux pour le redémarrer !)'], sp);
+    await UI.say('Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. Quatre fois de suite !');
     await UI.open(new BoltGauge());
     this.fixed = true;
     FX.flash('#39ff14', 0.3);

@@ -37,9 +37,13 @@ class BattleMenu {
       if (on) Gfx.rect(ctx, r.x - 2, r.y - 3, r.w, r.h, '#ffe9a8');
       if (on) Font.draw(ctx, '▶', r.x, r.y, { color: '#b0142a' });
       if (locked) {
-        Font.draw(ctx, `🔒 APPEL DE LA MEUTE (${this.battle.turnsLeft})`, r.x + 9, r.y, { color: '#8a84a0' });
+        Font.draw(ctx, `🔒 APPEL DE LA MEUTE (${this.battle.untried.length})`, r.x + 9, r.y, { color: '#8a84a0' });
       } else {
         Font.draw(ctx, m.name, r.x + 9, r.y, { color: on ? '#b0142a' : '#1d1830', rainbow: m.id === 'pack' });
+        // Small dot on the attacks not tried yet (the pack call needs all of them)
+        if (m.id !== 'pack' && !this.battle.used.has(m.id) && Math.floor(this.t * 3) % 2 === 0) {
+          Gfx.rect(ctx, r.x + r.w - 16, r.y + 1, 4, 4, '#3ab7ff');
+        }
       }
     });
   }
@@ -59,10 +63,15 @@ class BattleScene {
     this.hearts = [];
     this.lastSel = 0;
     this.resistShown = false;
-    this.lastStandShown = false;
+    this.lastStands = 0;
+    this.used = new Set(); // attacks tried at least once
+    this.paralyzed = false;
+    this.paraImmune = false; // no two paralyses in a row
+    this.enraged = false;
   }
-  get packReady() { return this.turn >= CONFIG.ultimateUnlockTurn; }
-  get turnsLeft() { return Math.max(0, CONFIG.ultimateUnlockTurn - this.turn); }
+  /** Attacks not tried yet: the pack call unlocks once every attack has been used. */
+  get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
+  get packReady() { return this.untried.length === 0; }
 
   enter() {
     Audio8.music.play('boss');
@@ -83,24 +92,39 @@ class BattleScene {
     await this.say('Le tyran IMMORTAN ROUILLE veut se battre !');
     await this.say(`À toi, ${CONFIG.heroName} ! Montre-lui la puissance de la piste !`);
     while (tok === Game.token) {
+      if (this.paralyzed) {
+        // Paralysed: Crouton loses her turn and the tyrant strikes again.
+        this.paralyzed = false;
+        this.paraImmune = true;
+        SFX.zap();
+        FX.shake(2, 0.3);
+        await this.say(`${CONFIG.heroName} est paralysée ! Elle ne peut pas bouger ce tour-ci !`);
+        await this.bossTurn();
+        continue;
+      }
+      this.paraImmune = false;
       const choice = await UI.open(new BattleMenu(this));
       const move = MOVES[choice].id;
       if (move === 'pack' && !this.packReady) {
         SFX.cancel();
-        await this.say(`La MEUTE se rassemble dans le salon... Encore ${this.turnsLeft} tour${this.turnsLeft > 1 ? 's' : ''} avant de pouvoir l'appeler !`);
+        const names = this.untried.map((m) => m.name).join(', ');
+        await this.say(['La MEUTE observe CROUTON depuis le salon... Elle veut voir TOUTES ses attaques avant de répondre !', `Encore à essayer : ${names}.`]);
         continue;
       }
       if (move === 'pack') return this.ultimate();
+      const wasReady = this.packReady;
+      this.used.add(move);
       let bossSkips = false;
       if (move === 'hip') await this.hipCheck();
       if (move === 'bolts') await this.throwBolts();
       if (move === 'speech') bossSkips = await this.speech();
       this.turn++;
+      await this.checkRage();
       if (!bossSkips) await this.bossTurn();
-      if (this.turn === CONFIG.ultimateUnlockTurn) {
+      if (!wasReady && this.packReady) {
         SFX.sparkle();
         FX.confetti(10);
-        await this.say('✨ La MEUTE est prête ! L\'APPEL DE LA MEUTE est disponible ! ✨');
+        await this.say('✨ CROUTON a montré toutes ses attaques : la MEUTE est prête ! L\'APPEL DE LA MEUTE est disponible ! ✨');
       }
     }
   }
@@ -173,32 +197,67 @@ class BattleScene {
     return true;
   }
 
+  /** Below half HP the tyrant gets angry: his attacks hit harder. */
+  async checkRage() {
+    if (this.enraged || this.boss.hp > this.boss.max / 2) return;
+    this.enraged = true;
+    SFX.bigHit();
+    FX.flash('#ff0000', 0.4);
+    FX.shake(5, 0.6);
+    await UI.say('ASSEZ !! Tu vas voir ce que vaut un tyran en colère !', { speaker: 'IMMORTAN ROUILLE' });
+    await this.say('IMMORTAN ROUILLE devient FURIEUX ! Ses attaques font encore plus mal !');
+  }
+
   async bossTurn() {
+    // Weighted move list: mostly painful attacks, one paralysing shock, rarely a harmless monologue.
     const moves = [
-      { n: 'TAXE SUR LES ROULEMENTS', d: [10, 15] },
-      { n: 'JET DE ROUILLE', d: [8, 14] },
-      { n: 'MANSPLAINING', d: [0, 0], msg: 'Il explique le roller derby à CROUTON. Ce n\'est pas très efficace...' },
-      { n: 'MONOLOGUE INTERMINABLE', d: [0, 0], msg: 'C\'est très long... et pas efficace du tout.' },
+      { n: 'TAXE SUR LES ROULEMENTS', d: [16, 22], w: 3 },
+      { n: 'JET DE ROUILLE', d: [14, 20], w: 3 },
+      { n: 'ÉCRASEMENT DU TRÔNE', d: [24, 32], w: 2, heavy: true },
+      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune ? 0 : 2, para: true },
+      { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: 'Il explique le roller derby à CROUTON. Ce n\'est pas très efficace...' },
     ];
-    const m = pick(moves);
+    let r = Math.random() * moves.reduce((a, m) => a + m.w, 0);
+    const m = moves.find((mv) => (r -= mv.w) < 0) || moves[0];
     await this.say(`IMMORTAN ROUILLE utilise ${m.n} !`);
-    await this.tween(0.2, (k) => { this.boss.dx = -k * 30; });
-    await this.tween(0.2, (k) => { this.boss.dx = -30 * (1 - k); });
+    if (m.heavy) {
+      // Telegraphed heavy blow: the tyrant rises before slamming down
+      SFX.charge();
+      await this.tween(0.5, (k) => { this.boss.dy = -k * 16; });
+      await this.tween(0.15, (k) => { this.boss.dy = -16 * (1 - k); this.boss.dx = -k * 50; });
+    } else {
+      await this.tween(0.2, (k) => { this.boss.dx = -k * 30; });
+    }
     if (m.d[1] > 0) {
-      let dmg = randInt(m.d[0], m.d[1]);
+      let dmg = Math.round(randInt(m.d[0], m.d[1]) * (this.enraged ? 1.25 : 1));
       let lastStand = false;
-      if (this.hero.hp - dmg < 1) { dmg = this.hero.hp - 1; lastStand = true; }
+      if (this.hero.hp - dmg < 1) { dmg = Math.max(0, this.hero.hp - 1); lastStand = true; }
       this.hero.hp -= dmg;
-      this.hero.flash = 0.5;
-      SFX.hit();
-      FX.shake(3, 0.3);
+      this.hero.flash = 0.6;
+      if (m.heavy) { SFX.bigHit(); FX.shake(8, 0.6); FX.flash('#ff2a2a', 0.25); } else { SFX.hit(); FX.shake(4, 0.35); }
+      if (m.para) {
+        SFX.zap();
+        this.hero.shock = 1;
+        FX.sparks(76, 110, 30);
+      }
       FX.floatText('-' + dmg, 80, 100, { color: '#ff3b3b', scale: 2 });
-      await Game.wait(0.6);
-      if (lastStand && !this.lastStandShown) {
-        this.lastStandShown = true;
-        await this.say('CROUTON tient bon grâce à l\'amour de la meute !');
+      await this.tween(0.2, (k) => { this.boss.dx = (m.heavy ? -50 : -30) * (1 - k); });
+      await Game.wait(0.4);
+      if (m.heavy) await this.say('Le coup est terrible !');
+      if (m.para) {
+        this.paralyzed = true;
+        await this.say(`${CONFIG.heroName} est électrocutée ! Elle est PARALYSÉE et perdra son prochain tour !`);
+      }
+      if (lastStand) {
+        const lines = [
+          'CROUTON tient bon grâce à l\'amour de la meute !',
+          'CROUTON vacille... mais refuse de tomber !',
+          'Ses genouillères encaissent tout ! CROUTON est toujours debout !',
+        ];
+        await this.say(lines[Math.min(this.lastStands++, lines.length - 1)]);
       }
     } else {
+      await this.tween(0.2, (k) => { this.boss.dx = -30 * (1 - k); });
       await this.say(m.msg);
     }
   }
@@ -251,6 +310,8 @@ class BattleScene {
     const done = this.anims.filter((a) => a.t >= a.dur);
     this.anims = this.anims.filter((a) => a.t < a.dur);
     done.forEach((a) => a.res());
+    this.hero.shock = Math.max(0, (this.hero.shock || 0) - dt);
+    if (this.paralyzed && Math.random() < 0.15) FX.sparks(60 + rand(0, 40), 100 + rand(0, 30), 2);
     [this.boss, this.hero].forEach((u) => {
       u.flash = Math.max(0, u.flash - dt);
       const rate = u.max * 0.6 * dt;
@@ -335,7 +396,14 @@ class BattleScene {
         ctx.drawImage(g, hx - 3, hy - 3, 54, 66);
         ctx.globalAlpha = 1;
       }
-      ctx.drawImage(Sprites.crouton.skate.up[Math.floor(t * 4) % 4], hx, hy, 48, 60);
+      const jitter = this.paralyzed ? Math.round(Math.sin(t * 50)) : 0;
+      ctx.drawImage(Sprites.crouton.skate.up[this.paralyzed ? 0 : Math.floor(t * 4) % 4], hx + jitter, hy, 48, 60);
+      if ((h.shock > 0 || this.paralyzed) && Math.floor(t * 12) % 3 === 0) {
+        ctx.globalAlpha = 0.55;
+        this.shockSil = this.shockSil || Gfx.silhouette(Sprites.crouton.skate.up[0], '#ffe14d');
+        ctx.drawImage(this.shockSil, hx + jitter, hy, 48, 60);
+        ctx.globalAlpha = 1;
+      }
     }
     // Projectiles (bolts)
     this.projectiles.forEach((p) => {
@@ -373,6 +441,11 @@ class BattleScene {
     this.drawHpBox(ctx, 10, 10, 'IMMORTAN ROUILLE', 'Nv.99', b, true);
     this.drawHpBox(ctx, 198, 104, CONFIG.heroName, 'Nv.42', h, true);
     if (this.defMult > 1) Font.draw(ctx, 'DÉF ▼', 150, 54, { color: '#3ab7ff', shadow: '#000' });
+    if (this.enraged) Font.draw(ctx, 'FURIE ▲', 96, 54, { color: '#ff3b3b', shadow: '#000' });
+    if (this.paralyzed) {
+      Gfx.rect(ctx, 204, 132, 22, 9, '#d4a017');
+      Font.draw(ctx, 'PAR', 207, 133, { color: '#120e1c' });
+    }
     // Empty text box when idle
     if (!UI.active) Gfx.panel(ctx, 6, 146, W - 12, 50);
   }
