@@ -11,7 +11,7 @@ const CONFIG = {
 
   // Room 3 derby race.
   derbyLaps: 3,
-  derbyTimeLimit: 25, // seconds
+  derbyTimeLimit: 30, // seconds
   derbyBonusTime: 5, // seconds added after every 2 failed attempts (indulgence)
   derbyBlockers: true, // a War Boy blocks from lap 2, another one joins on the last lap
   derbyTyres: true, // giant tyres falling from the sky onto the track

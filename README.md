@@ -1,6 +1,6 @@
 # CROUTON : FURY TRACK - L'Évasion de la Citadelle
 
-Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 12 à 20 minutes, à jouer en famille sur la TV (via une tablette projetée).
+Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 20 à 25 minutes pour une première partie, à jouer en famille sur la TV (via une tablette projetée).
 
 > An 2084. Le tyran **Immortan Rouille** a enfermé **Crouton** dans les geôles de sa *Citadelle du Roulement Grippé*. Elle doit traverser 5 SAS, récupérer les **4 Reliques Magnétiques** et libérer le légendaire **Gantelet d'Attraction**.
 
@@ -36,8 +36,8 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Intro | 3 dialogues façon Pokémon | |
 | SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes, cônes de vision) + digicode | 2/4 |
-| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 25 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 |
-| SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite, les resserrer (jauge de timing), puis tresser les 3 locks de Bricolo-Bot (jeu de mémoire) : chaque lock ouvre un cadenas de l'ascenseur | 4/4 |
+| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 |
+| SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite et les resserrer (jauge de timing) : Bricolo-Bot fait alors sauter les 3 cadenas de l'ascenseur | 4/4 |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
 À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !" : les trois mécanos rebelles arrivent et portent le coup de grâce avec elle.
@@ -46,13 +46,13 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 
 Une fois l'aventure terminée (écran de victoire), un **match de roller derby contre l'ordinateur** se débloque. Le navigateur s'en souvient. On le lance depuis l'écran titre (« MATCH BONUS »), depuis l'écran de victoire ou depuis « Choisir une salle ».
 
-- **4 jammeuses au choix**, chacune avec ses caractéristiques (vitesse, agilité, puissance) :
+- **4 personnages au choix**, les mêmes que dans l'aventure, chacun avec ses caractéristiques (vitesse, agilité, puissance) :
   - **Crouton** : équilibrée ;
   - **Paillette** : la plus rapide ;
   - **Molette** : le plus agile ;
-  - **Bricolo-Bot** : les hip checks les plus puissants.
+  - **Chun-Li** : les hip checks les plus puissants.
 
-  Les deux bloqueuses de l'équipe sont deux des autres personnages.
+  Les deux autres membres de l'équipe sont deux des autres personnages.
 - **3 niveaux** de War Boys :
   - **Recrue** : pour apprendre ;
   - **Titulaire** : un match serré ;
@@ -68,7 +68,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
   - SAS 1 : après 3 fois repérée par le garde de la trappe, il s'endort.
   - SAS 2 : après 3 alertes les gardes deviennent moins vigilants, après 6 ils s'endorment.
   - SAS 3 : +5 secondes toutes les 2 tentatives ratées, et des bloqueurs un peu moins vifs à chaque raté ; relance immédiate avec Espace.
-  - SAS 4 : les boulons en fuite ralentissent avec le temps ; la zone verte s'élargit et le curseur ralentit à chaque raté ; après 2 erreurs sur une lock, la suite de perles reste affichée (A / Espace pour la revoir).
+  - SAS 4 : les boulons en fuite ralentissent avec le temps ; la zone verte s'élargit et le curseur ralentit à chaque raté.
   - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. Quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées) et que le combat a assez duré, le tyran lance l'Apocalypse Rouillée : Crouton tombe à 1 PV, jamais à 0, et l'Appel de la Meute se débloque. Après le cri du salon, il y a d'abord un faux silence : c'est voulu !
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
 - Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`, `derby`). `?scene=derby` ouvre le match bonus même s'il n'est pas encore débloqué.

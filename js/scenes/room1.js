@@ -56,8 +56,7 @@ class Room1 extends TopDownRoom {
     this.run(async () => {
       await Game.wait(0.7);
       await UI.say([
-        'CROUTON se réveille dans une cellule minuscule. Ça sent la rouille... et le patriarcat.',
-        "De l'autre côté de la grille, des voix chuchotent. Approche-toi pour écouter !",
+        'CROUTON se réveille en cellule. Ça sent la rouille... et le patriarcat. Derrière la grille, ça chuchote !',
       ]);
     });
   }
@@ -202,26 +201,25 @@ class Room1 extends TopDownRoom {
     this.bars.bubble = false;
     this.bars.disabled = true;
     this.player.dir = 'right';
-    await this.line(this.chunli, 'CHUN-LI', 'La MUTINERIE, c\'est aujourd\'hui. Tout le monde connaît son poste ?');
-    await this.line(this.paillette, 'PAILLETTE', "Les outils sont prêts, les banderoles aussi. Mais qui va affronter IMMORTAN ROUILLE ? Moi, j'ai les ongles qui sèchent.");
-    await this.line(this.molette, 'MOLETTE', "Il nous faudrait quelqu'un de rapide. De costaud. Et d'un peu inconscient.");
-    await this.line(this.chunli, 'CHUN-LI', 'Une JAMMEUSE, quoi. Mais où en trouver une dans ce trou à rats ?');
-    const c = await UI.choose("CROUTON n'a pas perdu une miette de la conversation. Comment attirer leur attention ?", [
+    await this.line(this.chunli, 'CHUN-LI', "La MUTINERIE, c'est ce soir. Qui affronte IMMORTAN ROUILLE ?");
+    await this.line(this.paillette, 'PAILLETTE', "Pas moi, j'ai les ongles qui sèchent.");
+    await this.line(this.molette, 'MOLETTE', "Il faudrait quelqu'un de rapide, de costaud, et d'un peu inconscient. Une JAMMEUSE, quoi.");
+    const c = await UI.choose("CROUTON n'en a pas perdu une miette. Comment attirer leur attention ?", [
       'Psst ! Une jammeuse, ça vous irait ?',
       'Tousser très, très fort',
       'Chanter la Carmagnole',
     ]);
     const reply = [
-      "Chut ! Les murs ont des oreilles ! ...Et visiblement, des locks.",
-      "À tes souhaits ! ...Attends. Depuis quand la cellule 12 est occupée ?!",
-      "Cette voix... On dirait une courroie qui lâche. Mais le choix de la chanson me plaît !",
+      'Chut ! Les murs ont des oreilles ! ...Et visiblement, des locks.',
+      'À tes souhaits ! ...Attends. La cellule 12 est occupée ?!',
+      'On dirait une courroie qui lâche. Mais quel répertoire !',
     ][c];
     await this.line(this.molette, 'MOLETTE', reply);
-    await UI.say("Toi, avec la crête rose ! Ouvre-moi cette grille, et je vous aide à renverser le tyran.", { speaker: 'CROUTON' });
+    await UI.say('Toi, la crête rose ! Libère-moi, et je vous aide à renverser le tyran.', { speaker: 'CROUTON' });
     SFX.step();
     await this.walk(this.molette, 124, 60);
     const sp = { speaker: 'MOLETTE' };
-    await UI.say(["Moi, c'est MOLETTE. La crête rose, c'est pour l'aérodynamisme.", "Ton offre me plaît. Mais si tu étais une espionne ? Une vraie jammeuse saura répondre à ça..."], sp);
+    await UI.say("Moi, c'est MOLETTE. La crête, c'est pour l'aérodynamisme. Prouve-moi que tu n'es pas une espionne...", sp);
     await this.riddle(
       "Je n'ai pas de jambes, pourtant je roule à toute allure sur le track. Je suis petit, rond, plein de billes, et sans moi tes patins restent figés. Qui suis-je ?",
       ['Un roulement à billes', 'Un pneu de tracteur', 'Un croûton rassis'], 0,
@@ -230,10 +228,9 @@ class Room1 extends TopDownRoom {
         2: "Un croûton rassis ?! Hé ! La seule Crouton ici, c'est TOI. Et tu n'es pas rassise. Réessaie !",
       }, sp
     );
-    await UI.say('EXACT ! Un roulement à billes ! Une espionne aurait dit "pneu". Recule, j\'ouvre !', sp);
+    await UI.say('EXACT ! Une espionne aurait dit "pneu". Recule, j\'ouvre !', sp);
     await this.openGate();
-    await this.line(this.chunli, 'CHUN-LI', "Bienvenue dans la mutinerie. Je vais surveiller la porte.");
-    await this.walk(this.chunli, 342, 98, 1);
+    await this.walk(this.chunli, 342, 98, 0.8);
     await UI.say('Va voir PAILLETTE. Une jammeuse sans patins, c\'est comme une clé sans boulon !', sp);
     this.stage = 'paillette';
     this.paillette.bubble = true;
@@ -265,7 +262,7 @@ class Room1 extends TopDownRoom {
     if (this.stage === 'sneak') return UI.say('Le coffre est plus haut, contre le mur. Avance quand le garde compte, et fige-toi quand il regarde !', sp);
     if (this.stage !== 'paillette') return UI.say('Ils te vont à ravir ! Le tyran va en perdre ses boulons.', sp);
     this.paillette.bubble = false;
-    await UI.say(["Salut, beauté ! Moi, c'est PAILLETTE. Alors, c'est toi qui vas faire tomber le vieux grincheux ?", "Tes patins ? Je les ai piqués aux War Boys. Réponds à ma devinette et je te dis où ils sont !"], sp);
+    await UI.say("Salut, beauté ! Moi, c'est PAILLETTE. Tes patins ? Je les ai repris aux War Boys. Une devinette, et je te dis où !", sp);
     await this.riddle(
       "J'ai six couleurs et je ne range personne dans une case. On me brandit aux marches des fiertés, et après la pluie, je relie le ciel à la terre. Qui suis-je ?",
       ["Une flaque d'huile", 'Un feu tricolore', 'Un arc-en-ciel'], 2,
@@ -276,14 +273,14 @@ class Room1 extends TopDownRoom {
     );
     for (let i = 0; i < 4; i++) FX.confetti(6);
     SFX.sparkle();
-    await UI.say(["OUI ! L'ARC-EN-CIEL !", 'Tes PATINS QUAD sont dans le COFFRE, plus haut dans la pièce. Je les ai même fait briller !'], sp);
+    await UI.say("L'ARC-EN-CIEL, OUI ! Tes PATINS sont dans le COFFRE, plus haut dans la pièce. Je les ai même fait briller !", sp);
     // The patrol: red light, green light up to the chest
     this.stage = 'sneak';
     this.chest.bubble = true;
     SFX.alert();
     FX.shake(2, 0.3);
-    await this.line(this.chunli, 'CHUN-LI', 'PATROUILLE ! Un War Boy ouvre la trappe ! Tout le monde fait semblant de travailler !');
-    await UI.say('Il compte toujours à voix haute : 1, 2, 3, ROUILLE ! Avance quand il compte. Quand il REGARDE, ne bouge plus !', sp);
+    await this.line(this.chunli, 'CHUN-LI', 'PATROUILLE ! Tout le monde fait semblant de travailler !');
+    await UI.say('On joue à 1, 2, 3, ROUILLE ! Avance quand il compte. Quand il REGARDE, ne bouge plus !', sp);
     this.watch.t = 0;
   }
 
@@ -301,7 +298,6 @@ class Room1 extends TopDownRoom {
     await Game.wait(0.5);
     await UI.open(new SkatesModal());
     this.chunli.bubble = true;
-    await UI.say('La trappe se referme, la patrouille est partie. Devant la porte de sortie, CHUN-LI te fait signe.');
   }
 
   async talkChunli() {
@@ -309,7 +305,7 @@ class Room1 extends TopDownRoom {
     if (this.stage === 'done') return UI.say("N'oublie pas : au moment le plus critique, CRIE. On viendra.", sp);
     if (this.stage !== 'chunli') return UI.say("Derrière cette porte, sans patins, tu ne tiendras pas dix secondes. Va d'abord les récupérer !", sp);
     this.chunli.bubble = false;
-    await UI.say(["CHUN-LI. Ce prénom, je l'ai choisi moi-même : celui de la plus belle paire de cuisses du jeu vidéo.", 'Dernière devinette. Retiens bien la réponse : un jour, elle te sauvera la vie.'], sp);
+    await UI.say("CHUN-LI. Ce prénom, je l'ai choisi moi-même : celui de la plus belle paire de cuisses du jeu vidéo. Écoute bien...", sp);
     await this.riddle(
       "Je sors de ta bouche, mais je ne suis pas un mot. On ne me voit pas, mais on m'entend de très loin. Et plus on est nombreux, plus je suis fort. Qui suis-je ?",
       ['Un secret', 'Un chewing-gum', 'Un cri'], 2,
@@ -318,14 +314,14 @@ class Room1 extends TopDownRoom {
         1: "Un chewing-gum, ça se voit. Surtout sous ma semelle. Réessaie !",
       }, sp
     );
-    await UI.say(['UN CRI ! Seul, il se perd. Tous ensemble, il fait trembler les murs.', "Je t'ouvre la porte. Et je te fais une promesse..."], sp);
+    await UI.say('UN CRI ! Seul, il se perd. Ensemble, il fait trembler les murs.', sp);
     SFX.door();
     FX.shake(3, 0.4);
     this.setTile(23, 5, 'o');
     FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 24, RAINBOW, { speed: 80 });
     // Step aside, away from the player
     await this.walk(this.chunli, 342, this.player.y > this.chunli.y ? 66 : 130, 0.4);
-    await UI.say('Au moment le plus critique de ton aventure, nous, les MÉCANOS REBELLES QUEER, on sera là pour te soutenir. Tu auras juste à CRIER.', sp);
+    await UI.say('Au moment le plus critique, CRIE : les MÉCANOS REBELLES QUEER seront là. Parole de tricoteur.', sp);
     await UI.open(new RelicModal(1));
     this.stage = 'done';
     this.exit.active = true;

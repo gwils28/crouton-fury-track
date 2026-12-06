@@ -18,9 +18,9 @@ const DERBY = {
 
 const DERBY_CHARS = [
   { id: 'crouton', name: 'CROUTON', spd: 4, agi: 4, pow: 3, desc: 'La légende des Terres Désolées : équilibrée et redoutable.' },
+  { id: 'molette', name: 'MOLETTE', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
   { id: 'paillette', name: 'PAILLETTE', spd: 5, agi: 3, pow: 2, desc: 'Rapide comme une paillette au vent, mais légère.' },
-  { id: 'mecano', name: 'MOLETTE', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
-  { id: 'bot', name: 'BRICOLO-BOT', spd: 3, agi: 2, pow: 5, desc: 'Lourd à lancer, mais ses hip checks font trembler la piste.' },
+  { id: 'chunli', name: 'CHUN-LI', spd: 3, agi: 2, pow: 5, desc: 'Long à lancer, mais ses hip checks font trembler la piste.' },
 ];
 
 const DERBY_LEVELS = [
@@ -127,21 +127,15 @@ class DerbySkater {
     }
     const blink = this.stun > 0 && Math.floor(t * 16) % 2;
     if (!blink) {
-      if (this.char.id === 'bot') {
-        const bob = this.speed > 8 ? Math.round(Math.abs(Math.sin(this.anim * 3))) : 0;
-        ctx.drawImage(Sprites.botFixed, Math.round(this.x - 8), Math.round(this.y - 21 - bob));
-        Gfx.rect(ctx, this.x - 6, this.y - 1, 3, 2, '#ffdd33');
-        Gfx.rect(ctx, this.x + 3, this.y - 1, 3, 2, '#ffdd33');
-      } else {
-        const set = Sprites.derby[this.char.id][this.dir];
-        ctx.drawImage(set[this.speed > 8 ? Math.floor(this.anim) % 4 : 0], Math.round(this.x - 8), Math.round(this.y - 20));
-      }
+      const set = Sprites.derby[this.char.id][this.dir];
+      const spr = set[this.speed > 8 ? Math.floor(this.anim) % 4 : 0];
+      ctx.drawImage(spr, Math.round(this.x - spr.width / 2), Math.round(this.y - spr.height));
     }
     if (this.dash > 0) FX.add({ x: this.x + rand(-4, 4), y: this.y + PLAY_Y - rand(2, 14), vx: -this.vx * 0.2, vy: -this.vy * 0.2, life: 0.3, size: 2, color: '#ffffff' });
     if (this.role === 'jammer') {
-      Font.draw(ctx, '★', this.x, this.y - 29, { align: 'center', color: '#ffe14d', shadow: '#000' });
+      Font.draw(ctx, '★', this.x, this.y - 31, { align: 'center', color: '#ffe14d', shadow: '#000' });
       if (match.lead === this && Math.floor(t * 3) % 2 === 0) {
-        Font.draw(ctx, 'LEAD', this.x, this.y - 38, { align: 'center', color: '#3ddc84', shadow: '#000' });
+        Font.draw(ctx, 'LEAD', this.x, this.y - 40, { align: 'center', color: '#3ddc84', shadow: '#000' });
       }
     }
     if (this.stun > 0) {
@@ -203,7 +197,7 @@ class DerbyScene {
 
   help() {
     switch (this.state) {
-      case 'select': return Input.touchMode ? 'Touche une patineuse, puis C\'EST PARTI' : '◀ ▶ : choisir   ESPACE : valider   X : retour';
+      case 'select': return Input.touchMode ? 'Touche un personnage, puis C\'EST PARTI' : '◀ ▶ : choisir   ESPACE : valider   X : retour';
       case 'level': return Input.touchMode ? 'Touche un niveau' : '▲ ▼ : choisir   ESPACE : valider   X : retour';
       case 'rules': return Input.touchMode ? 'Touche l\'écran pour le coup d\'envoi' : 'ESPACE : coup d\'envoi   X : retour';
       case 'end': return Input.touchMode ? 'Touche un bouton' : '◀ ▶ : choisir   ESPACE : valider';
@@ -308,7 +302,7 @@ class DerbyScene {
     this.setupJam();
     this.state = 'countdown';
     const label = this.overtime ? 'JAM DE PROLONGATION !' : `JAM ${this.jam} / ${DERBY.jams}`;
-    FX.showBanner(label, { scale: 2, rainbow: true, life: 1.4, sub: this.jam === 1 ? 'Tu es la JAMMEUSE à l\'anneau jaune !' : null });
+    FX.showBanner(label, { scale: 2, rainbow: true, life: 1.4, sub: this.jam === 1 ? 'Ton perso a l\'anneau jaune et l\'étoile !' : null });
     await Game.wait(1.6);
     if (tok !== Game.token) return;
     for (const n of ['3', '2', '1']) {
@@ -596,14 +590,14 @@ class DerbyScene {
   }
 
   drawCharIcon(ctx, c, x, y, s = 2) {
-    if (c.id === 'bot') ctx.drawImage(Sprites.botFixed, x - 8 * s, y - 20 * s, 16 * s, 20 * s);
-    else ctx.drawImage(Sprites.derby[c.id].down[Math.floor(this.t * 4) % 4], x - 8 * s, y - 20 * s, 16 * s, 20 * s);
+    const spr = Sprites.derby[c.id].down[Math.floor(this.t * 4) % 4];
+    ctx.drawImage(spr, x - (spr.width * s) / 2, y - spr.height * s, spr.width * s, spr.height * s);
   }
 
   drawSelect(ctx) {
     ctx.fillStyle = 'rgba(10,6,20,0.82)';
     ctx.fillRect(0, PLAY_Y, W, PLAY_H + 8);
-    Font.draw(ctx, 'CHOISIS TA JAMMEUSE', W / 2, 21, { align: 'center', color: '#ffe14d', shadow: '#000' });
+    Font.draw(ctx, 'CHOISIS TON PERSONNAGE', W / 2, 21, { align: 'center', color: '#ffe14d', shadow: '#000' });
     DERBY_CHARS.forEach((c, i) => {
       const r = this.cardRect(i);
       const on = i === this.charSel;
@@ -646,14 +640,14 @@ class DerbyScene {
     Font.draw(ctx, 'LES RÈGLES (VERSION EXPRESS)', W / 2, 30, { align: 'center', color: '#ffe14d' });
     const me = DERBY_CHARS[this.charSel];
     const lines = [
-      [`★ Tu joues ${me.name}, la JAMMEUSE (étoile, anneau jaune).`, '#ffffff'],
-      ['  Tes 2 bloqueuses gênent la jammeuse adverse.', '#c8c0e0'],
+      [`★ Tu joues ${me.name}, JAMMER (étoile, anneau jaune).`, '#ffffff'],
+      ['  Tes 2 coéquipiers bloquent le jammer adverse.', '#c8c0e0'],
       ['• On patine dans le sens ANTI-HORAIRE.', '#ffffff'],
       ['• 1er passage à travers le pack : 0 point.', '#ffffff'],
-      ['  La 1re jammeuse sortie devient LEAD.', '#3ddc84'],
-      ['• Ensuite : +1 point par bloqueuse adverse doublée,', '#ffffff'],
+      ['  Le 1er jammer sorti devient LEAD.', '#3ddc84'],
+      ['• Ensuite : +1 point par bloqueur adverse doublé,', '#ffffff'],
       ['  à chaque nouveau tour.', '#ffffff'],
-      [Input.touchMode ? '• A : HIP CHECK (bouscule !)   B : la LEAD stoppe le jam' : '• ESPACE : HIP CHECK   X : la LEAD stoppe le jam', '#ffe14d'],
+      [Input.touchMode ? '• A : HIP CHECK (bouscule !)   B : le LEAD stoppe le jam' : '• ESPACE : HIP CHECK   X : le LEAD stoppe le jam', '#ffe14d'],
       [`• ${DERBY.jams} jams de ${DERBY.jamTime} s : le plus de points gagne !`, '#ffffff'],
     ];
     lines.forEach(([l, c], i) => Font.draw(ctx, l, 26, 46 + i * 14, { color: c }));

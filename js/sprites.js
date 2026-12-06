@@ -46,8 +46,8 @@ const Sprites = (() => {
   /** Build 4 walk frames: base, left leg up, base, right leg up. */
   function walkFrames(rows, legA, legB, pal) {
     const f0 = Gfx.fromMap(rows, pal);
-    const f1 = Gfx.fromMap(Gfx.liftCols(rows, legA[0], legA[1], 15), pal);
-    const f3 = Gfx.fromMap(Gfx.liftCols(rows, legB[0], legB[1], 15), pal);
+    const f1 = Gfx.fromMap(Gfx.liftCols(rows, legA[0], legA[1], rows.length - 5), pal);
+    const f3 = Gfx.fromMap(Gfx.liftCols(rows, legB[0], legB[1], rows.length - 5), pal);
     return [f0, f1, f0, f3];
   }
 
@@ -86,12 +86,9 @@ const Sprites = (() => {
   const guard = character(gFront, gBack, gSide, GUARD_PAL);
 
   // ---------------- Bonus derby skaters ----------------
-  // Teammates are palette swaps of Crouton (same purple team jersey); War Boys get red wheels.
-  const skaterOf = (pal) => character(toSkates(crFront), toSkates(crBack), toSkates(crSide), { ...CROUTON_PAL, ...pal });
+  // The rebels are added below, next to their artwork; War Boys get red wheels.
   const derby = {
     crouton: crouton.skate,
-    paillette: skaterOf({ d: '#9b5cff', D: '#ff5fa2', b: '#ffe14d', s: '#e8b08a', S: '#c08a66', m: '#c0306a' }),
-    mecano: skaterOf({ d: '#ff4fa3', D: '#ff9ccc', b: '#3ab7ff', s: '#8d5a3b', S: '#6b4029', m: '#3a1010' }),
     warboy: character(toSkates(gFront, 'W', 'r'), toSkates(gBack, 'W', 'r'), toSkates(gSide, 'W', 'r'), GUARD_PAL),
   };
 
@@ -128,10 +125,8 @@ const Sprites = (() => {
     [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'], [10, 13, '1'], [11, 13, '2'],
   ]);
   const paillette = idle(pailletteRows, PAILLETTE_PAL);
-  const pailletteBack = skateBack(
-    Gfx.patch(mechBackRows, [...mohawk, [6, 4, '4'], [7, 4, '4'], [8, 4, '4'], [9, 4, '4'], [7, 5, '5'], [8, 5, '5']]),
-    PAILLETTE_PAL
-  );
+  const pailletteBackRows = Gfx.patch(mechBackRows, [...mohawk, [6, 4, '4'], [7, 4, '4'], [8, 4, '4'], [9, 4, '4'], [7, 5, '5'], [8, 5, '5']]);
+  const pailletteBack = skateBack(pailletteBackRows, PAILLETTE_PAL);
 
   // Chun-Li (20 px wide: big build, beard, two covered buns, blue and gold overalls, flag patch)
   const CHUNLI_PAL = {
@@ -148,13 +143,37 @@ const Sprites = (() => {
       [12, 11, '2'], [13, 11, '2'], [14, 11, '2'], [12, 12, '1'], [13, 12, '1'], [14, 12, '1']]
   );
   const chunli = idle(chunliRows, CHUNLI_PAL);
-  const chunliBack = skateBack(
-    Gfx.mirrorHalf([
-      '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhhhh', '.....hhhhh', '.....shhhh', '.....sssss', '......SSSS',
-      '...uuyyyyy', '..uuuuuuuu', '.suuuuuUuu', '.ssuuuuuUu', '.ssuuuuuuU', '.ssyyyyyyy', ...CHUNLI_LEGS,
-    ]),
-    CHUNLI_PAL
+  const chunliBackRows = Gfx.mirrorHalf([
+    '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhhhh', '.....hhhhh', '.....shhhh', '.....sssss', '......SSSS',
+    '...uuyyyyy', '..uuuuuuuu', '.suuuuuUuu', '.ssuuuuuUu', '.ssuuuuuuU', '.ssyyyyyyy', ...CHUNLI_LEGS,
+  ]);
+  const chunliBack = skateBack(chunliBackRows, CHUNLI_PAL);
+
+  // Side views (facing right) and the full skating sets for the bonus match
+  const mechSide = [
+    '......mmmm......', '.....mmmmm......', '.....smmmss.....', '.....kkkkgg.....', '.....sssses.....', '.....sssssss....',
+    '.....Ssssrr.....', '......SSss......', '.....ttoott.....', '.....oossoo.....', '.....oossoo.....', '.....oossoo.....',
+    '.....oossoo.....', '.....oossoo.....', '.....oooooo.....', '.....ooo.ooo....', '.....ooo.ooo....', '.....ooo.ooo....',
+    '.....ooo.ooo....', '.....ooo.ooo....', '.....ffff.ffff..', '.....ffff.ffff..',
+  ];
+  const pailletteSide = Gfx.patch(
+    ['......1111......', '.....22222......', '.....s333ss.....', ...mechSide.slice(3)],
+    [[5, 10, '1'], [6, 10, '2'], [9, 11, '3'], [9, 12, '4'], [10, 12, '5'], [10, 13, '6']]
   );
+  const chunliSide = Gfx.patch(
+    [
+      '.....BB.hhhhh.......', '....BBBhhhhhhh......', '.....bhhhhhhhh......', '......hhhhhsss......', '......hhhhsses......', '......hhhsssess.....',
+      '......shhsssss......', '......SHHHHHrr......', '.....uuyyHHHH.......', '....uuuuuyyyuu......', '....uuussuuuuuu.....', '....uuussuuuuuuu....',
+      '....uuussuuuuuuu....', '....yyyssyyyyyy.....', '....uuuuuuuuuu......', '....uuuuu.uuuu......', '....uuuuu.uuuu......', '....uuuuu.uuuu......',
+      '....fffff.fffff.....', '....fffff.fffff.....',
+    ],
+    ['1', '2', '3', '2', '1'].flatMap((c, i) => [[11, 9 + i, c], [12, 9 + i, c]])
+  );
+  const rebelSkater = (front, back, side, pal, ...legs) => character(toSkates(front), toSkates(back), toSkates(side), pal, ...legs);
+  const SIDE_LEGS = [[5, 8], [9, 13]];
+  derby.molette = rebelSkater(mechRows, mechBackRows, mechSide, MECH_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
+  derby.paillette = rebelSkater(pailletteRows, pailletteBackRows, pailletteSide, PAILLETTE_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
+  derby.chunli = rebelSkater(chunliRows, chunliBackRows, chunliSide, CHUNLI_PAL, [[3, 8], [11, 16]], [[4, 8], [9, 14]]);
 
   // ---------------- PATRIARCAT-MAX ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
