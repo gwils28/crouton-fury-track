@@ -356,8 +356,9 @@ class Keypad {
       });
       y += 3;
     });
-    if (this.fails >= 2) Font.draw(ctx, 'Indice : 4 roues par patin...', 22 + ox, 150, { color: '#ffe14d' });
-    if (this.fails >= 4) Font.draw(ctx, `Indice ultime : 8 + ${CONFIG.youngestRecruitAge} + 7`, 22 + ox, 162, { color: '#ffe14d' });
+    const patience = Game.express ? 1 : 2; // failed codes before each hint
+    if (this.fails >= patience) Font.draw(ctx, 'Indice : 4 roues par patin...', 22 + ox, 150, { color: '#ffe14d' });
+    if (this.fails >= patience * 2) Font.draw(ctx, `Indice ultime : 8 + ${CONFIG.youngestRecruitAge} + 7`, 22 + ox, 162, { color: '#ffe14d' });
     // Display
     Gfx.rect(ctx, 270 + ox, 30, 92, 32, '#06140a');
     const blink = Math.floor(this.t * 3) % 2 ? '_' : ' ';

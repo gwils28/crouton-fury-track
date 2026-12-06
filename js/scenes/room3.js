@@ -42,7 +42,9 @@ class Room3 {
     this.resetRace();
   }
 
+  get laps() { return Game.express ? CONFIG.expressLaps : CONFIG.derbyLaps; }
   get timeLimit() {
+    if (Game.express) return CONFIG.expressTimeLimit;
     return CONFIG.derbyTimeLimit + Math.floor(this.fails / 2) * CONFIG.derbyBonusTime;
   }
 
@@ -80,7 +82,7 @@ class Room3 {
     const tok = Game.token;
     await Game.wait(0.6);
     const sp = { speaker: 'PATRIARCAT-MAX' };
-    await UI.say(`${CONFIG.derbyLaps} tours, ${CONFIG.derbyTimeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi. Le reste, tu le découvriras en roulant...`, sp);
+    await UI.say(`${this.laps} tours, ${this.timeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi. Le reste, tu le découvriras en roulant...`, sp);
     if (tok !== Game.token) return;
     this.countdown();
   }
@@ -291,11 +293,11 @@ class Room3 {
     const lap = Math.floor(this.accum / (Math.PI * 2));
     if (lap > this.lap) {
       this.lap = lap;
-      if (this.lap >= CONFIG.derbyLaps) return this.win();
+      if (this.lap >= this.laps) return this.win();
       SFX.relic();
-      const enters = CONFIG.derbyBlockers && (this.lap === 1 || this.lap === CONFIG.derbyLaps - 1);
+      const enters = CONFIG.derbyBlockers && (this.lap === 1 || this.lap === this.laps - 1);
       if (enters) this.addBlocker();
-      FX.showBanner(`TOUR ${this.lap + 1}/${CONFIG.derbyLaps} !`, {
+      FX.showBanner(`TOUR ${this.lap + 1}/${this.laps} !`, {
         scale: 2, rainbow: true, life: 1.2, y: 88,
         sub: enters ? (this.blockers.length > 1 ? 'Un DEUXIÈME War Boy entre en piste !' : 'Un War Boy entre en piste !') : null,
       });
@@ -305,7 +307,7 @@ class Room3 {
     const left = this.timeLimit - this.elapsed;
     const sec = Math.ceil(left);
     if (left <= 5 && sec !== this.beepSec && sec > 0) { this.beepSec = sec; SFX.beep(false); }
-    if (left <= 0) this.fail();
+    if (left <= 0) return Game.express ? this.win(true) : this.fail();
   }
 
   async fail() {
@@ -321,16 +323,18 @@ class Room3 {
     }
   }
 
-  async win() {
+  /** late: express mode, time ran out but the story goes on. */
+  async win(late = false) {
     this.state = 'win';
     SFX.fanfare();
     SFX.crowd();
     FX.flash('#fff', 0.3);
     for (let i = 0; i < 6; i++) FX.confetti(8);
-    FX.showBanner('LIGNE D\'ARRIVÉE !', { scale: 2, rainbow: true, life: 2, sub: `Temps : ${this.elapsed.toFixed(1)} s` });
+    FX.showBanner(late ? 'CHRONO GRIPPÉ !' : 'LIGNE D\'ARRIVÉE !', { scale: 2, rainbow: true, life: 2, sub: late ? 'Même les horloges sont rouillées, ici...' : `Temps : ${this.elapsed.toFixed(1)} s` });
     await Game.wait(2.2);
     const sp = { speaker: 'PATRIARCAT-MAX' };
-    await UI.say(['Impossible ! Sa glisse est trop fluide !', '...Mes certitudes viennent de déraper. Prends ta relique et file !'], sp);
+    if (late) await UI.say('Mon chrono ! Il a rouillé ! ...Bon. Prends ta relique, et pas un mot à personne.', sp);
+    else await UI.say(['Impossible ! Sa glisse est trop fluide !', '...Mes certitudes viennent de déraper. Prends ta relique et file !'], sp);
     await UI.open(new RelicModal(3));
     Game.goto('room4');
   }
@@ -365,7 +369,7 @@ class Room3 {
     ctx.drawImage(Sprites.lieutenant, cx - 8, cy - 22 + (Math.floor(this.t * 2) % 2));
     Font.draw(ctx, 'PATRIARCAT-MAX', cx, cy - 32, { align: 'center', color: '#ff9f1c', shadow: '#000' });
     const left = Math.max(0, this.timeLimit - this.elapsed);
-    const lapTxt = `TOUR ${Math.min(this.lap + 1, CONFIG.derbyLaps)}/${CONFIG.derbyLaps}`;
+    const lapTxt = `TOUR ${Math.min(this.lap + 1, this.laps)}/${this.laps}`;
     // Infield legend: what the puddles and the bolts do
     drawOil(ctx, cx - 66, cy - 2, 8);
     Font.draw(ctx, 'HUILE', cx - 66, cy + 5, { align: 'center', color: '#c8c0e0', shadow: '#000' });

@@ -1,6 +1,6 @@
 # CROUTON : FURY TRACK - L'Évasion de la Citadelle
 
-Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 20 à 25 minutes pour une première partie, à jouer en famille sur la TV (via une tablette projetée).
+Mini-jeu rétro pixel art (style Game Boy Color / Pokémon 2G / Zelda) jouable dans le navigateur, créé comme cadeau de **Secret Santa**. Durée : 12 à 13 minutes en mode Express, 20 à 25 minutes pour l'aventure complète, à jouer en famille sur la TV (via une tablette projetée).
 
 > An 2084. Le tyran **Immortan Rouille** a enfermé **Crouton** dans les geôles de sa *Citadelle du Roulement Grippé*. Elle doit traverser 5 SAS, récupérer les **4 Reliques Magnétiques** et libérer le légendaire **Gantelet d'Attraction**.
 
@@ -71,6 +71,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
   - SAS 4 : les boulons en fuite ralentissent avec le temps ; la zone verte s'élargit et le curseur ralentit à chaque raté.
   - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. Quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées) et que le combat a assez duré, le tyran lance l'Apocalypse Rouillée : Crouton tombe à 1 PV, jamais à 0, et l'Appel de la Meute se débloque. Après le cri du salon, il y a d'abord un faux silence : c'est voulu !
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
+- **Mode Express** (12 à 13 minutes, pour la distribution des cadeaux) : à choisir sur l'écran titre, ou par l'URL `?mode=express`. Les 3 devinettes, les 4 reliques et le final sont gardés. Différences : pas de « 1, 2, 3, ROUILLE ! », 2 gardes au SAS 2, 2 tours au SAS 3 (si le temps est écoulé, on passe quand même), 2 boulons à serrer, et le tyran lance l'Apocalypse dès que les 3 attaques ont été essayées.
 - Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`, `derby`). `?scene=derby` ouvre le match bonus même s'il n'est pas encore débloqué.
 - Pour re-verrouiller le bonus (avant de prêter la tablette), effacer les données du site dans le navigateur.
 

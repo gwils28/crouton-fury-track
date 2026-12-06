@@ -93,7 +93,7 @@ class BattleScene {
   /** Attacks not tried yet. Once they all are, the tyrant's ultimate attack leaves Crouton at 1 HP and unlocks the pack call. */
   get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
   get packReady() { return this.critical; }
-  get criticalDue() { return !this.critical && !this.untried.length && (this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
+  get criticalDue() { return !this.critical && !this.untried.length && (Game.express || this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
 
   enter() {
     Audio8.music.play('boss');
@@ -145,7 +145,7 @@ class BattleScene {
       this.turn++;
       await this.checkRage();
       // Endless speeches cannot postpone the ultimate attack forever
-      if (this.criticalDue && (!bossSkips || this.turn >= 7)) await this.apocalypse();
+      if (this.criticalDue && (!bossSkips || Game.express || this.turn >= 7)) await this.apocalypse();
       else if (!bossSkips) await this.bossTurn();
     }
   }
@@ -238,7 +238,8 @@ class BattleScene {
   }
 
   async taunt() {
-    const mood = this.critical ? 'critical' : this.enraged ? 'rage' : this.hero.hp < 60 ? 'hurt' : 'start';
+    // The express fight is too short to make him angry, but this exchange is worth hearing
+    const mood = this.critical ? 'critical' : this.enraged || (Game.express && this.turn > 1) ? 'rage' : this.hero.hp < 60 ? 'hurt' : 'start';
     this.taunts = this.taunts || {};
     const n = this.taunts[mood] || 0;
     if (n >= TAUNTS[mood].length) return; // each exchange is heard once
@@ -287,7 +288,7 @@ class BattleScene {
       { n: 'TAXE SUR LES ROULEMENTS', d: [16, 22], w: 3 },
       { n: 'JET DE ROUILLE', d: [14, 20], w: 3 },
       { n: 'ÉCRASEMENT DU TRÔNE', d: [24, 32], w: 2, heavy: true },
-      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical ? 0 : 2, para: true },
+      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical || Game.express ? 0 : 2, para: true },
       { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: '"En fait, le roller derby, c\'est comme le foot..." Ce n\'est pas très efficace.' },
     ];
     let r = Math.random() * moves.reduce((a, m) => a + m.w, 0);

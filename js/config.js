@@ -16,6 +16,10 @@ const CONFIG = {
   derbyBlockers: true, // a War Boy blocks from lap 2, another one joins on the last lap
   derbyTyres: true, // giant tyres falling from the sky onto the track
 
+  // Express mode (about 12 minutes, for a live event): shorter race, no failure.
+  expressLaps: 2,
+  expressTimeLimit: 22, // seconds; when time runs out Crouton goes through anyway
+
   // Room 5 boss battle.
   bossMaxHp: 1000,
   heroMaxHp: 100,
