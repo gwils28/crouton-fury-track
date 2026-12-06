@@ -34,13 +34,13 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Étape | Contenu | Relique |
 |---|---|---|
 | Intro | 3 dialogues façon Pokémon | |
-| SAS 1 : La Cellule de la Rouille | Récupérer les patins quad, devinettes du Mécano Rebelle puis de Paillette | 1/4 |
+| SAS 1 : La Cellule de la Rouille | 3 mécanos rebelles, 3 devinettes : le premier ouvre la grille, Paillette indique le coffre des patins, Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes, cônes de vision) + digicode | 2/4 |
 | SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 34 s, huile, turbos et pneus géants qui tombent du ciel | 3/4 |
-| SAS 4 : L'Atelier des Locks & Boulons | Jauge de timing, 4 boulons de suite | 4/4 |
+| SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite, les resserrer (jauge de timing), puis tresser les 3 locks de Bricolo-Bot (jeu de mémoire) : chaque lock ouvre un cadenas de l'ascenseur | 4/4 |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
-À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !".
+À la fin de chacune des 4 premières salles, une modale **"COFFRE RÉEL DÉVERROUILLÉ !"** bloque le jeu : le Maître du Jeu remet la relique physique, puis on appuie sur Espace / A pour continuer. Au combat final, **l'APPEL DE LA MEUTE** demande à tout le salon de crier "CROUTON !" : les trois mécanos rebelles arrivent et portent le coup de grâce avec elle.
 
 ## Stage bonus : match de roller derby
 
@@ -62,12 +62,12 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
-- Devinettes SAS 1 : **un roulement à billes** (Mécano Rebelle), puis **un arc-en-ciel** (Paillette).
+- Devinettes SAS 1 : **un roulement à billes** (Mécano Rebelle), **un arc-en-ciel** (Paillette), puis **une meute soudée** (Chun-Li).
 - Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
 - Personne ne reste bloqué :
   - SAS 2 : après 3 alertes les gardes deviennent moins vigilants, après 6 ils s'endorment.
   - SAS 3 : +10 secondes toutes les 2 tentatives ratées, relance immédiate avec Espace.
-  - SAS 4 : la zone verte s'élargit et le curseur ralentit à chaque raté.
+  - SAS 4 : les boulons en fuite ralentissent avec le temps ; la zone verte s'élargit et le curseur ralentit à chaque raté ; après 2 erreurs sur une lock, la suite de perles reste affichée (A / Espace pour la revoir).
   - SAS 5 : le boss frappe fort et peut paralyser Crouton un tour (jamais deux fois de suite), mais elle ne peut pas tomber K.O. L'Appel de la Meute se débloque quand elle a essayé ses 3 attaques au moins une fois (un point bleu clignote sur celles pas encore utilisées).
 - **Menu Pause** (Échap / Start / bouton II) : recommencer la salle, **choisir une salle**, couper le son ou la musique. Aussi accessible depuis l'écran titre (touche C ou texte en bas à droite) et l'écran de victoire.
 - Accès direct à une scène par l'URL : `?scene=room3` (valeurs : `title`, `intro`, `room1` à `room5`, `battle`, `victory`, `derby`). `?scene=derby` ouvre le match bonus même s'il n'est pas encore débloqué.

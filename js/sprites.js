@@ -95,25 +95,61 @@ const Sprites = (() => {
     warboy: character(toSkates(gFront, 'W', 'r'), toSkates(gBack, 'W', 'r'), toSkates(gSide, 'W', 'r'), GUARD_PAL),
   };
 
-  // ---------------- MECANO REBELLE ----------------
-  const MECH_PAL = { m: '#ff4fa3', s: '#8d5a3b', S: '#6b4029', k: '#222222', g: '#3ab7ff', e: '#111111', r: '#3a1010', t: '#2c2c2c', o: '#e67e22', O: '#b85f12', f: '#3a2a20', z: '#c0c8d0' };
-  const mechRows = Gfx.patch(
-    Gfx.mirrorHalf([
-      '.......m', '......mm', '....ssmm', '....kggk', '....sess', '....ssss', '....Sssr', '.....SSs',
-      '...ttott', '..stoooo', '..sooOoo', '..soooOo', '..sooooo', '..sooooo', '....ooo.', '....ooo.',
-      '....ooo.', '....ooo.', '...ffff.', '...ffff.',
-    ]),
-    [[14, 9, 'z'], [15, 9, 'z'], [14, 10, 'z'], [14, 11, 'z'], [14, 12, 'z'], [13, 13, 'z'], [15, 13, 'z']]
-  );
-  const mechanic = [Gfx.fromMap(mechRows, MECH_PAL), Gfx.fromMap(Gfx.liftCols(mechRows, 0, 15, 1), MECH_PAL)];
+  // ---------------- MECANOS REBELLES ----------------
+  // Each rebel has a 2-frame front view (rooms) and a back view on skates (final battle).
+  const MECH_PAL = { m: '#ff4fa3', s: '#8d5a3b', S: '#6b4029', k: '#222222', g: '#3ab7ff', e: '#111111', r: '#3a1010', t: '#2c2c2c', o: '#e67e22', O: '#b85f12', f: '#3a2a20', z: '#c0c8d0', W: '#f4f4f4', w: '#ffdd33' };
+  const MECH_BODY = [
+    '...ttott', '..stoooo', '..sooOoo', '..soooOo', '..sooooo', '..sooooo', '....ooo.', '....ooo.',
+    '....ooo.', '....ooo.', '...ffff.', '...ffff.',
+  ];
+  const WRENCH = [[14, 9, 'z'], [15, 9, 'z'], [14, 10, 'z'], [14, 11, 'z'], [14, 12, 'z'], [13, 13, 'z'], [15, 13, 'z']];
+  const idle = (rows, pal) => [Gfx.fromMap(rows, pal), Gfx.fromMap(Gfx.liftCols(rows, 0, rows[0].length - 1, 1), pal)];
+  const skateBack = (rows, pal) => Gfx.fromMap(toSkates(rows), pal);
 
-  // ---------------- PAILLETTE, rebelle queer (rainbow mohawk, purple overalls, pride sash) ----------------
-  const QUEER_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
-  const queerRows = Gfx.patch(mechRows, [
-    [7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3'],
+  // The first mechanic (pink mohawk, orange overalls)
+  const mechRows = Gfx.patch(
+    Gfx.mirrorHalf(['.......m', '......mm', '....ssmm', '....kggk', '....sess', '....ssss', '....Sssr', '.....SSs', ...MECH_BODY]),
+    WRENCH
+  );
+  const mechanic = idle(mechRows, MECH_PAL);
+  const mechBackRows = Gfx.mirrorHalf(['.......m', '......mm', '....ssmm', '....kkkk', '....ssmm', '....sssm', '....Ssss', '.....SSs', ...MECH_BODY]);
+  const mechanicBack = skateBack(mechBackRows, MECH_PAL);
+
+  // Paillette (rainbow mohawk, purple overalls, pride sash)
+  const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
+  const mohawk = [[7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3']];
+  const pailletteRows = Gfx.patch(mechRows, [
+    ...mohawk,
     [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'], [10, 13, '1'], [11, 13, '2'],
   ]);
-  const queer = [Gfx.fromMap(queerRows, QUEER_PAL), Gfx.fromMap(Gfx.liftCols(queerRows, 0, 15, 1), QUEER_PAL)];
+  const paillette = idle(pailletteRows, PAILLETTE_PAL);
+  const pailletteBack = skateBack(
+    Gfx.patch(mechBackRows, [...mohawk, [6, 4, '4'], [7, 4, '4'], [8, 4, '4'], [9, 4, '4'], [7, 5, '5'], [8, 5, '5']]),
+    PAILLETTE_PAL
+  );
+
+  // Chun-Li (20 px wide: big build, beard, two covered buns, blue and gold overalls, flag patch)
+  const CHUNLI_PAL = {
+    h: '#1c1826', H: '#3a3040', B: '#f4f4f4', b: '#c8c0d8', s: '#dba878', S: '#b07f55', e: '#111111', r: '#8a3a3a',
+    u: '#2a58c8', U: '#1c3c90', y: '#ffd23f', f: '#3a2a20', W: '#f4f4f4', w: '#ffdd33', k: '#222222', 1: '#5bcefa', 2: '#f5a9b8', 3: '#ffffff',
+  };
+  const CHUNLI_LEGS = ['...uuuuuuu', '...uuuuuu.', '...uuuuuu.', '...uuuuuu.', '...fffff..', '...fffff..'];
+  const chunliRows = Gfx.patch(
+    Gfx.mirrorHalf([
+      '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhsss', '.....hsess', '.....ssess', '.....Hssss', '.....HHHHr',
+      '...uuyyHHH', '..uuuuuyyy', '.suuuuuuuu', '.ssuuuuuuu', '.ssuuuuuuu', '.ssyyyyyyy', ...CHUNLI_LEGS,
+    ]),
+    [[12, 8, '1'], [13, 8, '1'], [14, 8, '1'], [12, 9, '2'], [13, 9, '2'], [14, 9, '2'], [12, 10, '3'], [13, 10, '3'], [14, 10, '3'],
+      [12, 11, '2'], [13, 11, '2'], [14, 11, '2'], [12, 12, '1'], [13, 12, '1'], [14, 12, '1']]
+  );
+  const chunli = idle(chunliRows, CHUNLI_PAL);
+  const chunliBack = skateBack(
+    Gfx.mirrorHalf([
+      '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhhhh', '.....hhhhh', '.....shhhh', '.....sssss', '......SSSS',
+      '...uuyyyyy', '..uuuuuuuu', '.suuuuuUuu', '.ssuuuuuUu', '.ssuuuuuuU', '.ssyyyyyyy', ...CHUNLI_LEGS,
+    ]),
+    CHUNLI_PAL
+  );
 
   // ---------------- PATRIARCAT-MAX ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
@@ -277,7 +313,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, queer, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

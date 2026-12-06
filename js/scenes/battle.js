@@ -7,6 +7,13 @@ const MOVES = [
   { id: 'pack', name: '✨ APPEL DE LA MEUTE ✨' },
 ];
 
+// The rebel mechanics answering the pack call (x: final screen position, ty: where the beam hits the boss)
+const REBELS = [
+  { name: 'MÉCANO REBELLE', sprite: 'mechanicBack', x: 10, beam: '#ff9f1c', ty: 26, line: "Une grille, ça s'ouvre. Un tyran, ça se démonte !" },
+  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 106, beam: '#ff5fa2', ty: 74, line: 'Tu as appelé, chérie ? On a mis nos plus belles roues !' },
+  { name: 'CHUN-LI', sprite: 'chunliBack', x: 146, beam: '#5bcefa', ty: 88, line: 'Une promesse est une promesse. Épaule contre épaule, la Meute !' },
+];
+
 /** 2x2 action menu drawn in the battle text box. Resolves with the move index. */
 class BattleMenu {
   constructor(battle) { this.battle = battle; this.sel = battle.lastSel || 0; this.t = 0; }
@@ -68,6 +75,7 @@ class BattleScene {
     this.paralyzed = false;
     this.paraImmune = false; // no two paralyses in a row
     this.enraged = false;
+    this.allies = []; // rebels who joined the final attack
   }
   /** Attacks not tried yet: the pack call unlocks once every attack has been used. */
   get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
@@ -262,9 +270,27 @@ class BattleScene {
     }
   }
 
+  /** The rebel mechanics keep the promise made in SAS 1. */
+  async rebelsJoin() {
+    SFX.crowd();
+    FX.shake(3, 0.8);
+    await this.say('Un grondement de roulettes monte des couloirs... Les MÉCANOS REBELLES ont entendu l\'APPEL !');
+    for (const r of REBELS) {
+      const ally = { ...r, dx: -220 };
+      this.allies.push(ally);
+      SFX.boost();
+      await this.tween(0.45, (k) => { ally.dx = -220 * (1 - k) * (1 - k); });
+      FX.burst(ally.x + 18, 140, 16, RAINBOW, { speed: 70 });
+      await UI.say(r.line, { speaker: r.name });
+    }
+    await UI.say('Quoi ?! Mes propres mécanos ?! TOUS ENSEMBLE ?!', { speaker: 'IMMORTAN ROUILLE' });
+    await this.say(`${CONFIG.heroName} et les MÉCANOS REBELLES lancent le COUP DE GRÂCE !`);
+  }
+
   async ultimate() {
     await this.say(`${CONFIG.heroName} lance l'APPEL DE LA MEUTE !`);
     await UI.open(new ShoutModal());
+    await this.rebelsJoin();
     // Charge
     SFX.charge();
     await this.tween(1.1, (k) => {
@@ -405,6 +431,20 @@ class BattleScene {
         ctx.globalAlpha = 1;
       }
     }
+    // Rebel allies (back view, 2x)
+    this.allies.forEach((a, i) => {
+      const spr = Sprites[a.sprite];
+      const ax = Math.round(a.x + a.dx);
+      const ay = 102 + Math.round(Math.sin(t * 4 + i * 2));
+      Gfx.shadow(ctx, ax + spr.width, 141, spr.width * 1.8, 6);
+      if (h.glow > 0) {
+        a.sil = a.sil || Gfx.silhouette(spr, a.beam);
+        ctx.globalAlpha = 0.6 * h.glow;
+        ctx.drawImage(a.sil, ax - 2, ay - 2, spr.width * 2 + 4, spr.height * 2 + 4);
+        ctx.globalAlpha = 1;
+      }
+      ctx.drawImage(spr, ax, ay, spr.width * 2, spr.height * 2);
+    });
     // Projectiles (bolts)
     this.projectiles.forEach((p) => {
       if (p.t < 0) return;
@@ -420,8 +460,20 @@ class BattleScene {
       const y = lerp(96, 50, hh.t) + Math.sin(hh.t * 12) * 6;
       Font.draw(ctx, hh.g, x, y, { color: hh.c, scale: 2 });
     });
-    // Rainbow laser beam
+    // Final attack: one beam per rebel, then Crouton's rainbow laser
     if (this.beam > 0) {
+      this.allies.forEach((a, i) => {
+        const x0 = a.x + Sprites[a.sprite].width;
+        const k = Math.min(1, this.beam * 4);
+        for (const [w, c] of [[7, a.beam], [3, '#fff']]) {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w + Math.sin(t * 40 + i);
+          ctx.beginPath();
+          ctx.moveTo(x0, 108);
+          ctx.lineTo(lerp(x0, 300, k), lerp(108, a.ty, k));
+          ctx.stroke();
+        }
+      });
       const x0 = 96, y0 = 104, x1 = 300, y1 = 50;
       const ang = Math.atan2(y1 - y0, x1 - x0);
       const len = Math.hypot(x1 - x0, y1 - y0) * Math.min(1, this.beam * 4);

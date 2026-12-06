@@ -168,6 +168,7 @@ const Audio8 = (() => {
     sparkle: () => notes([[1760, 0, 0.05], [2093, 0.04, 0.05], [2637, 0.08, 0.08]], { vol: 0.08 }),
     faint: () => tone({ type: 'square', f: 600, f2: 60, dur: 1.2, vol: 0.2 }),
     key: () => tone({ type: 'pulse25', f: 1200, dur: 0.05, vol: 0.12 }),
+    bead: (i = 0) => tone({ type: 'triangle', f: [784, 392, 523, 659][i], dur: 0.22, vol: 0.28 }),
     confused: () => notes([[600, 0], [500, 0.1], [700, 0.2], [450, 0.3]], { type: 'triangle', vol: 0.2 }),
     crowd: () => noise({ dur: 0.8, vol: 0.12, f: 1500, f2: 800, filter: 'bandpass', q: 0.5 }),
   };
