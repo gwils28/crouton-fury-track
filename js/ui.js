@@ -196,9 +196,10 @@ class RelicModal {
       const a = t * 2 + (i * Math.PI) / 4;
       Gfx.rect(ctx, W / 2 + Math.cos(a) * 30, y + 60 + Math.sin(a) * 20, 2, 2, RAINBOW[i % 6]);
     }
-    ctx.drawImage(Sprites.relic, Math.round(W / 2 - rw / 2), y + 44, rw, 33);
-    Font.draw(ctx, 'Demande au Maître du Jeu de te remettre', W / 2, y + 90, { align: 'center', color: '#ffffff' });
-    Font.draw(ctx, `la RELIQUE MAGNÉTIQUE n°${this.n}/4 !`, W / 2, y + 104, { align: 'center', scale: 2, rainbow: true, shadow: '#000' });
+    const carabiners = this.n === 1; // the first real-life relic has its own name and picture
+    ctx.drawImage(carabiners ? Sprites.carabiner : Sprites.relic, Math.round(W / 2 - rw / 2), y + 44, rw, 33);
+    Font.draw(ctx, carabiners ? 'Relique 1/4 : demande au Maître du Jeu de te remettre' : 'Demande au Maître du Jeu de te remettre', W / 2, y + 90, { align: 'center', color: '#ffffff' });
+    Font.draw(ctx, carabiners ? 'les MOUSQUETONS ARC-EN-CIEL !' : `la RELIQUE MAGNÉTIQUE n°${this.n}/4 !`, W / 2, y + 104, { align: 'center', scale: 2, rainbow: true, shadow: '#000' });
     // Collected slots
     for (let i = 0; i < 4; i++) {
       const on = i < this.n;

@@ -34,7 +34,7 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Étape | Contenu | Relique |
 |---|---|---|
 | Intro | 3 dialogues façon Pokémon | |
-| SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 |
+| SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 : mousquetons arc-en-ciel |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes, cônes de vision) + digicode | 2/4 |
 | SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 |
 | SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite et les resserrer (jauge de timing) : Bricolo-Bot fait alors sauter les 3 cadenas de l'ascenseur | 4/4 |
@@ -62,7 +62,8 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
-- Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette), puis **un cri** (Chun-Li).
+- Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette), puis **un mousqueton** (Chun-Li).
+- Relique 1 (réelle) : un lot de **mousquetons arc-en-ciel**, signe d'appartenance à la meute des mécanos rebelles queer.
 - Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
 - Personne ne reste bloqué :
   - SAS 1 : après 3 fois repérée par le garde de la trappe, il s'endort.

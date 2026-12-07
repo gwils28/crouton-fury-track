@@ -276,7 +276,7 @@ class BattleScene {
     await UI.say("Appelle à l'aide, si tu l'oses. Ici, personne n'a jamais répondu.", { speaker: 'IMMORTAN ROUILLE' });
     await UI.say('À toi, jamais.', { speaker: 'CROUTON' });
     SFX.sparkle();
-    await this.say('CROUTON se souvient de CHUN-LI : "Plus on est nombreux, plus je suis fort." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
+    await this.say('CROUTON serre ses MOUSQUETONS. CHUN-LI a promis : "Au pire moment, CRIE." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
     this.lastSel = 3;
     Audio8.music.play('boss');
   }

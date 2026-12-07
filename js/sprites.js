@@ -208,6 +208,15 @@ const Sprites = (() => {
   const relic = Gfx.fromMap(RELIC_ROWS, { k: '#1a0a10', S: '#e8e8f0', R: '#e0242c', h: '#ff7a80' });
   const relicOff = Gfx.fromMap(RELIC_ROWS, { k: '#151320', S: '#4a4760', R: '#35324a', h: '#3f3c55' });
 
+  // Relic 1 in real life: a set of rainbow carabiners
+  const carabiner = Gfx.fromMap(
+    [
+      '...kkkkkk...', '..k111111k..', '..k1kkkk1k..', '..k2k..kSk..', '..k2k..kSk..', '..k3k..kSk..',
+      '..k4k..kSk..', '..k4k..kSk..', '..k5kkkk5k..', '..k666666k..', '...kkkkkk...',
+    ],
+    { k: '#1a0a10', S: '#e8e8f0', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] }
+  );
+
   const skates = Gfx.fromMap(
     [
       '..kkkk........', '..kWWk........', '..kWbk........', '..kWWkkkk.....', '..kWWWbWWkk...',
@@ -337,7 +346,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

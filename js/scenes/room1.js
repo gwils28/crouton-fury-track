@@ -264,11 +264,11 @@ class Room1 extends TopDownRoom {
     this.paillette.bubble = false;
     await UI.say("Salut, beauté ! Moi, c'est PAILLETTE. Tes patins ? Je les ai repris aux War Boys. Une devinette, et je te dis où !", sp);
     await this.riddle(
-      "J'ai six couleurs et je ne range personne dans une case. On me brandit aux marches des fiertés, et après la pluie, je relie le ciel à la terre. Qui suis-je ?",
-      ["Une flaque d'huile", 'Un feu tricolore', 'Un arc-en-ciel'], 2,
+      "Je nais d'une averse et d'un rayon. On cherche un trésor à mes pieds, on me trouve en tête de cortège. Qui suis-je ?",
+      ['Un drapeau', 'Un parapluie', 'Un arc-en-ciel'], 2,
       {
-        0: "Une flaque d'huile ?! Elle a des reflets irisés, je te l'accorde... mais non ! Réessaie !",
-        1: "Un feu tricolore ? Trois couleurs, c'est la moitié du compte, chérie ! Réessaie !",
+        0: "Un drapeau ? Tu brûles, chérie ! Mais lui ne naît pas d'une averse. Réessaie !",
+        1: "Un parapluie ? Le seul trésor à ses pieds, c'est une flaque. Réessaie !",
       }, sp
     );
     for (let i = 0; i < 4; i++) FX.confetti(6);
@@ -302,26 +302,26 @@ class Room1 extends TopDownRoom {
 
   async talkChunli() {
     const sp = { speaker: 'CHUN-LI' };
-    if (this.stage === 'done') return UI.say("N'oublie pas : au moment le plus critique, CRIE. On viendra.", sp);
+    if (this.stage === 'done') return UI.say("N'oublie pas : au pire moment, CRIE. On viendra.", sp);
     if (this.stage !== 'chunli') return UI.say("Derrière cette porte, sans patins, tu ne tiendras pas dix secondes. Va d'abord les récupérer !", sp);
     this.chunli.bubble = false;
     await UI.say("CHUN-LI. Ce prénom, je l'ai choisi moi-même : celui de la plus belle paire de cuisses du jeu vidéo. Écoute bien...", sp);
     await this.riddle(
-      "Je sors de ta bouche, mais je ne suis pas un mot. On ne me voit pas, mais on m'entend de très loin. Et plus on est nombreux, plus je suis fort. Qui suis-je ?",
-      ['Un secret', 'Un chewing-gum', 'Un cri'], 2,
+      "Je m'ouvre d'un doigt, mais sous la charge, je ne lâche jamais. À la ceinture, je dis qui on est à qui sait lire. Qui suis-je ?",
+      ['Un cadenas', 'Un mousqueton', 'Un sac banane'], 1,
       {
-        0: "Un secret, ça ne s'entend pas de loin. Sauf avec PAILLETTE. Réessaie !",
-        1: "Un chewing-gum, ça se voit. Surtout sous ma semelle. Réessaie !",
+        0: "Un cadenas, ça enferme. Moi, je relie. Réessaie !",
+        2: "Un sac banane ? Ça dit surtout que tu pars en festival. Réessaie !",
       }, sp
     );
-    await UI.say('UN CRI ! Seul, il se perd. Ensemble, il fait trembler les murs.', sp);
+    await UI.say("UN MOUSQUETON ! À la ceinture, c'est comme ça qu'on se reconnaît. Et un lien pareil, ça ne lâche pas.", sp);
     SFX.door();
     FX.shake(3, 0.4);
     this.setTile(23, 5, 'o');
     FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 24, RAINBOW, { speed: 80 });
     // Step aside, away from the player
     await this.walk(this.chunli, 342, this.player.y > this.chunli.y ? 66 : 130, 0.4);
-    await UI.say('Au moment le plus critique, CRIE : les MÉCANOS REBELLES QUEER seront là. Promis.', sp);
+    await UI.say('Voici les tiens : tu es de la MEUTE. Au pire moment, CRIE : les MÉCANOS REBELLES QUEER seront là. Promis.', sp);
     await UI.open(new RelicModal(1));
     this.stage = 'done';
     this.exit.active = true;
