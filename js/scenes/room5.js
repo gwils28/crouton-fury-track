@@ -39,7 +39,7 @@ class Room5 extends TopDownRoom {
     Audio8.music.play('level');
     this.run(async () => {
       await Game.wait(0.6);
-      await UI.say("Le Trône d'Immortan Rouille. L'air grince. Le sol grince. Même le silence grince.");
+      await UI.say("Le Trône d'Immortan Rouille. Même le silence est grippé.");
     });
   }
 
@@ -64,10 +64,10 @@ class Room5 extends TopDownRoom {
     await Game.wait(0.5);
     const boss = { speaker: 'IMMORTAN ROUILLE' };
     const hero = { speaker: 'CROUTON' };
-    await UI.say('Qui ose rouler sur mon tapis ?! Il est rouge du sang de mes ennemis ! ...Bon, et de la rouille. Surtout de la rouille.', boss);
-    await UI.say('Immortan Rouille. Ton règne grince. Je viens te déboulonner.', hero);
-    await UI.say("J'ai fait taire des villes entières. Toi, tu es seule. Et les gens seuls, ça finit toujours à genoux.", boss);
-    await UI.say('Regarde autour de ton trône. Lequel de nous deux est seul ?', hero);
+    await UI.say("Qui ose rouler sur mon tapis ? Ce pourpre, c'est le sang de mes rivaux ! ...Bon, surtout de l'oxyde.", boss);
+    await UI.say('Ton empire tourne à vide, Rouille. Je viens te déboulonner.', hero);
+    await UI.say("J'ai muselé des foules. Toi, tu es seule. Et les marginaux finissent à genoux.", boss);
+    await UI.say('Regarde autour de ton trône. Qui de nous deux est seul ?', hero);
     Audio8.music.stop();
     for (let i = 0; i < 4; i++) {
       FX.flash(i % 2 ? '#000' : '#fff', 0.15);

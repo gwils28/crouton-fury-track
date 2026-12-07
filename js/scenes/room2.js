@@ -141,7 +141,6 @@ class Room2 extends TopDownRoom {
       new Guard(this, [c(12, 9), c(12, 1)], 2.6),
       new Guard(this, [c(16, 9), c(16, 1)], 1.4),
     ];
-    if (Game.express) this.guards.splice(1, 1);
     this.entities.push(...this.guards);
 
     this.terminal = new Entity({
@@ -160,7 +159,7 @@ class Room2 extends TopDownRoom {
       this.frozen = true;
       await Game.wait(0.6);
       await UI.say([
-        'Le Couloir des War Boys. Des gardes patrouillent... Évite leurs CÔNES DE VISION ROUGES !',
+        'Le Couloir des War Boys. Trois gardes patrouillent... Évite leurs CÔNES DE VISION ROUGES !',
         'Cache-toi derrière les caisses. Le TERMINAL au fond du couloir ouvre la porte.',
       ]);
       this.frozen = false;
@@ -219,10 +218,10 @@ class Room2 extends TopDownRoom {
     p.dir = 'right';
     FX.burst(p.x, p.y + PLAY_Y - 8, 20, RAINBOW);
     this.frozen = false;
-    if (this.catches === (Game.express ? 1 : 3) && this.sleepy < 1) {
+    if (this.catches === 3 && this.sleepy < 1) {
       this.sleepy = 1;
       await UI.say('Les War Boys bâillent... À force de crier, leur vigilance baisse ! (cônes de vision réduits)');
-    } else if (this.catches === (Game.express ? 2 : 6) && this.sleepy < 2) {
+    } else if (this.catches === 6 && this.sleepy < 2) {
       this.sleepy = 2;
       await UI.say('Les War Boys se sont endormis debout. Zzz... Faufile-toi jusqu\'au terminal !');
     }

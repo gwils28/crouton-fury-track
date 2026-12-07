@@ -5,8 +5,7 @@ const BOLT_COUNT = 4;
 class BoltGauge {
   constructor() {
     this.t = 0;
-    this.base = Game.express ? 2 : 0; // bolts already tight at the start
-    this.done = this.base; // bolts tightened in a row
+    this.done = 0; // bolts tightened in a row
     this.misses = 0;
     this.pos = 0; // 0..1
     this.dirn = 1;
@@ -18,7 +17,7 @@ class BoltGauge {
     this.newZone();
   }
   get speed() {
-    const base = [0.75, 0.95, 1.15, 1.3][Math.min(this.done - this.base, 3)];
+    const base = [0.75, 0.95, 1.15, 1.3][Math.min(this.done, 3)];
     return base * Math.max(0.55, 1 - this.misses * 0.08);
   }
   get zoneW() { return Math.min(0.34, 0.16 * (1 + this.misses * 0.25)); }
@@ -65,9 +64,9 @@ class BoltGauge {
       this.misses++;
       SFX.error();
       FX.shake(2, 0.2);
-      this.msg = this.done > this.base ? 'RATÉ ! Les boulons se desserrent...' : 'RATÉ ! Vise la zone verte !';
+      this.msg = this.done ? 'RATÉ ! Les boulons se desserrent...' : 'RATÉ ! Vise la zone verte !';
       this.msgT = 1.4;
-      this.done = this.base;
+      this.done = 0;
       this.newZone();
     }
   }
@@ -113,7 +112,7 @@ class BoltGauge {
       Font.draw(ctx, this.msg, gx + gw / 2, 130, { align: 'center', color: this.msg.startsWith('RATÉ') ? '#ff3b3b' : '#3ddc84', scale: this.msg.length > 14 ? 1 : 2 });
     }
     Font.draw(ctx, 'Appuie sur ESPACE / A quand le curseur', W / 2, 152, { align: 'center', color: '#c8c0e0' });
-    Font.draw(ctx, `est dans la zone VERTE, ${BOLT_COUNT - this.base} fois de suite !`, W / 2, 164, { align: 'center', color: '#c8c0e0' });
+    Font.draw(ctx, `est dans la zone VERTE, ${BOLT_COUNT} fois de suite !`, W / 2, 164, { align: 'center', color: '#c8c0e0' });
   }
 }
 
@@ -293,7 +292,7 @@ class Room4 extends TopDownRoom {
   }
 
   async tightenBolts(sp) {
-    await UI.say(`On revisse tout ! Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. ${Game.express ? 'Deux' : 'Quatre'} fois de suite !`);
+    await UI.say('On revisse tout ! Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. Quatre fois de suite !');
     await UI.open(new BoltGauge());
     this.stage = 'done';
     FX.flash('#39ff14', 0.3);

@@ -74,20 +74,12 @@ class TitleScene {
   }
   enter() { Audio8.music.play('title'); }
   help() {
-    return Input.touchMode ? 'Touche ton choix' : '▲ ▼ : choisir   ESPACE : valider   F : plein écran';
+    if (Bonus.unlocked) return Input.touchMode ? 'Touche ton choix' : '▲ ▼ : choisir   ESPACE : valider   F : plein écran';
+    return Input.touchMode ? 'Touche l\'écran pour démarrer' : 'ESPACE / ENTRÉE : démarrer   F : plein écran   M : son';
   }
-  /** Start menu; the bonus match appears once unlocked. */
-  get menu() {
-    const items = [
-      { label: 'EXPRESS (12 min)', fn: () => this.startStory(true) },
-      { label: 'AVENTURE COMPLÈTE (20 à 25 min)', fn: () => this.startStory(false) },
-    ];
-    if (Bonus.unlocked) items.push({ label: '★ MATCH BONUS : ROLLER DERBY ★', fn: () => this.startBonus(), rainbow: true });
-    return items;
-  }
-  menuRect(i) { return { x: W / 2 - 100, y: 132 + i * 16, w: 200, h: 14 }; }
-  startStory(express) {
-    Game.express = express;
+  /** Start menu, shown once the bonus stage is unlocked. */
+  menuRect(i) { return { x: W / 2 - 100, y: 136 + i * 16, w: 200, h: 14 }; }
+  startStory() {
     Audio8.init();
     SFX.confirm();
     Game.relics = 0;
@@ -117,14 +109,16 @@ class TitleScene {
       UI.open(m);
       return;
     }
-    const menu = this.menu;
-    if (Input.pressed('up')) { this.menuSel = (this.menuSel + menu.length - 1) % menu.length; SFX.select(); }
-    if (Input.pressed('down')) { this.menuSel = (this.menuSel + 1) % menu.length; SFX.select(); }
-    for (let i = 0; i < menu.length; i++) {
-      const r = this.menuRect(i);
-      if (Input.tapIn(r.x, r.y - 2, r.w, r.h)) { this.menuSel = i; return menu[i].fn(); }
+    if (Bonus.unlocked) {
+      if (Input.pressed('up') || Input.pressed('down')) { this.menuSel ^= 1; SFX.select(); }
+      for (let i = 0; i < 2; i++) {
+        const r = this.menuRect(i);
+        if (Input.tapIn(r.x, r.y - 2, r.w, r.h)) { this.menuSel = i; return i ? this.startBonus() : this.startStory(); }
+      }
+      if (Input.pressed('a')) return this.menuSel ? this.startBonus() : this.startStory();
+      return;
     }
-    if (Input.pressed('a')) menu[this.menuSel].fn();
+    if (Input.pressed('a') || Input.anyTap()) this.startStory();
   }
   draw(ctx) {
     drawWasteland(ctx, this.t);
@@ -141,13 +135,18 @@ class TitleScene {
     Font.draw(ctx, 'FURY TRACK', W / 2, 72 + bob, { align: 'center', scale: 3, color: '#ffe14d', shadow: '#b0142a' });
     Gfx.rect(ctx, W / 2 - 96, 99, 192, 13, 'rgba(18,14,28,0.8)');
     Font.draw(ctx, "- L'Évasion de la Citadelle -", W / 2, 102, { align: 'center', color: '#ffffff', shadow: '#000' });
-    this.menu.forEach((m, i) => {
-      const r = this.menuRect(i);
-      const on = i === this.menuSel;
-      Gfx.rect(ctx, r.x, r.y - 2, r.w, r.h, on ? 'rgba(255,225,77,0.95)' : 'rgba(18,14,28,0.8)');
-      Font.draw(ctx, m.label, W / 2, r.y + 1, { align: 'center', color: on ? '#120e1c' : '#ffffff', rainbow: !on && m.rainbow });
-    });
-    if (!Bonus.unlocked) {
+    if (Bonus.unlocked) {
+      ['NOUVELLE PARTIE', '★ MATCH BONUS : ROLLER DERBY ★'].forEach((label, i) => {
+        const r = this.menuRect(i);
+        const on = i === this.menuSel;
+        Gfx.rect(ctx, r.x, r.y - 2, r.w, r.h, on ? 'rgba(255,225,77,0.95)' : 'rgba(18,14,28,0.8)');
+        Font.draw(ctx, label, W / 2, r.y + 1, { align: 'center', color: on ? '#120e1c' : '#ffffff', rainbow: !on && i === 1 });
+      });
+    } else {
+      if (Math.floor(this.t * 2) % 2 === 0) {
+        const msg = Input.touchMode ? 'Touche l\'écran pour démarrer' : 'Appuie sur ESPACE pour démarrer';
+        Font.draw(ctx, msg, W / 2, 150, { align: 'center', scale: 1, color: '#ffffff', shadow: '#000' });
+      }
       const lock = '🔒 Stage bonus : termine l\'aventure pour le débloquer';
       Gfx.rect(ctx, W / 2 - Font.width(lock) / 2 - 4, 165, Font.width(lock) + 8, 12, 'rgba(18,14,28,0.85)');
       Font.draw(ctx, lock, W / 2, 168, { align: 'center', color: '#c8b8ff' });
@@ -170,13 +169,6 @@ class IntroScene {
   async script() {
     const tok = Game.token;
     await Game.wait(0.6);
-    if (Game.express) {
-      this.stage = 1;
-      SFX.bigHit();
-      await UI.say("An 2084. Le tyran IMMORTAN ROUILLE a enfermé CROUTON, la jammeuse la plus redoutable des Terres Désolées. Il lui faut 4 RELIQUES pour s'évader !");
-      if (tok === Game.token) Game.goto('room1');
-      return;
-    }
     this.stage = 0;
     await UI.say("An 2084. Les Terres Désolées grincent sous la poussière... et sous la tyrannie d'IMMORTAN ROUILLE, le despote de la CITADELLE DU ROULEMENT GRIPPÉ.");
     if (tok !== Game.token) return;

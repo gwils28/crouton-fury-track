@@ -32,7 +32,6 @@ const ROOM_LIST = [
 const Game = {
   scene: null,
   sceneId: null,
-  express: false, // short version of the story, chosen on the title screen
   relics: 0,
   relicGlow: 0,
   time: 0,
@@ -161,9 +160,7 @@ const Game = {
   resize();
 
   // Start scene (?scene=room3 jumps straight to a room, handy for testing)
-  const params = new URLSearchParams(location.search);
-  const q = params.get('scene');
-  Game.express = params.get('mode') === 'express';
+  const q = new URLSearchParams(location.search).get('scene');
   const start = q && SCENES[q] ? q : 'title';
   const r = ROOM_LIST.find((x) => x.id === start);
   Game.relics = r ? r.relics : 0;

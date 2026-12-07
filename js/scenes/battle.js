@@ -16,11 +16,11 @@ const REBELS = [
 
 // Verbal sparring, depending on the state of the fight: [tyrant, Crouton's comeback]
 const TAUNTS = {
-  start: [['Chaque boulon de cette Citadelle porte MON nom. Le tien, qui s\'en souviendra ?', 'Ceux qui les ont serrés.']],
-  hurt: [['Abandonne. Je te ferai une place dans ma collection de choses cassées.', 'Je connais des gens qui réparent.']],
+  start: [['Chaque boulon de cette Citadelle est breveté à MON nom. Qui se souviendra du tien ?', 'Celles et ceux qui les ont forgés.']],
+  hurt: [['Plie le genou. Je te ferai une place dans ma vitrine d\'obsolescences.', 'Chez nous, on ne jette rien : on répare.']],
   rage: [
-    ["J'ai enterré des révolutions entières sous cette salle !", 'Enterrées ? Ou semées ?'],
-    ['Je ne suis pas le roi de la rouille. JE SUIS LA ROUILLE !', 'Ça se traite.'],
+    ["J'ai enseveli des utopies entières sous ces dalles !", 'Ensevelies... ou semées ?'],
+    ['Je ne gouverne pas la rouille. JE SUIS LA ROUILLE !', "Un coup de brosse, et il n'en reste rien."],
   ],
   critical: [], // at 1 HP everything has been said: only the pack call is left
 };
@@ -93,7 +93,7 @@ class BattleScene {
   /** Attacks not tried yet. Once they all are, the tyrant's ultimate attack leaves Crouton at 1 HP and unlocks the pack call. */
   get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
   get packReady() { return this.critical; }
-  get criticalDue() { return !this.critical && !this.untried.length && (Game.express || this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
+  get criticalDue() { return !this.critical && !this.untried.length && (this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
 
   enter() {
     Audio8.music.play('boss');
@@ -145,7 +145,7 @@ class BattleScene {
       this.turn++;
       await this.checkRage();
       // Endless speeches cannot postpone the ultimate attack forever
-      if (this.criticalDue && (!bossSkips || Game.express || this.turn >= 7)) await this.apocalypse();
+      if (this.criticalDue && (!bossSkips || this.turn >= 7)) await this.apocalypse();
       else if (!bossSkips) await this.bossTurn();
     }
   }
@@ -206,11 +206,11 @@ class BattleScene {
     this.boss.confused = 3;
     await this.say('IMMORTAN ROUILLE est déconstruit ! Sa DÉFENSE baisse, il passe son tour !');
     const lines = [
-      '"Attends... le patriarcat, c\'est... MOI ?"',
-      '"Beauvoir ? Wittig ? Je croyais que c\'étaient des marques d\'électroménager..."',
-      '"Je ne suis pas sexiste ! J\'ai une ÉPÉE qui est une femme !"',
-      '"Mes privilèges... grincent... Vite, un podcast !"',
-      '"Peut-être que la Citadelle devrait être une coopérative ?"',
+      '"Attends... le problème structurel, ce serait... MOI ?"',
+      '"Beauvoir ? Wittig ? Des marques d\'électroménager ?"',
+      '"Sexiste, moi ? Mon épée est pourtant genrée au féminin !"',
+      '"Mes privilèges grippent... Vite, un podcast sur la crise de la masculinité !"',
+      '"Et si je transformais la Citadelle en coopérative autogérée ?"',
     ];
     await UI.say(pick(lines), { speaker: 'IMMORTAN ROUILLE' });
     this.boss.confused = 0;
@@ -224,7 +224,7 @@ class BattleScene {
     SFX.bigHit();
     FX.flash('#ff0000', 0.4);
     FX.shake(5, 0.6);
-    await UI.say('Assez !! Tu crois m\'avoir ABÎMÉ ?! Je suis fait de tout ce que j\'ai BRISÉ !', { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say('Assez !! Tu crois m\'entamer ?! Je suis bâti sur tout ce que j\'ai BRISÉ !', { speaker: 'IMMORTAN ROUILLE' });
     // He rebuilds himself with the scrap of the throne hall
     SFX.charge();
     await this.tween(1, () => {
@@ -238,8 +238,7 @@ class BattleScene {
   }
 
   async taunt() {
-    // The express fight is too short to make him angry, but this exchange is worth hearing
-    const mood = this.critical ? 'critical' : this.enraged || (Game.express && this.turn > 1) ? 'rage' : this.hero.hp < 60 ? 'hurt' : 'start';
+    const mood = this.critical ? 'critical' : this.enraged ? 'rage' : this.hero.hp < 60 ? 'hurt' : 'start';
     this.taunts = this.taunts || {};
     const n = this.taunts[mood] || 0;
     if (n >= TAUNTS[mood].length) return; // each exchange is heard once
@@ -251,7 +250,7 @@ class BattleScene {
   /** Scripted ultimate attack: Crouton always survives with exactly 1 HP. */
   async apocalypse() {
     Audio8.music.stop();
-    await UI.say("Tu sais pourquoi on m'appelle IMMORTAN ? Parce que tous ceux qui ont essayé... ne sont plus là pour en parler.", { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say("Sais-tu pourquoi je suis IMMORTAN ? Parce que tous mes contestataires ont fini en poussière.", { speaker: 'IMMORTAN ROUILLE' });
     SFX.charge();
     FX.shake(3, 1.4);
     await this.tween(1.4, (k) => { this.boss.dy = -k * 14; this.dark = k * 0.6; });
@@ -272,10 +271,10 @@ class BattleScene {
     while (this.hero.shown > 1) await this.tween(0.1, () => {});
     this.slowDrain = 0;
     await this.tween(0.9, () => {});
-    await this.say(['CROUTON s\'effondre...', '...mais une roue tourne encore. Elle se relève ! Il lui reste 1 PV !']);
+    await this.say(['CROUTON s\'effondre...', '...mais une roue siffle encore. Elle se relève ! Il lui reste 1 PV !']);
     await this.tween(0.5, (k) => { this.hero.dy = 8 * (1 - k); this.dark = 0.6 - k * 0.25; });
-    await UI.say("Crie, si tu veux. Ici, personne n'a jamais répondu.", { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say('À toi, non.', { speaker: 'CROUTON' });
+    await UI.say("Appelle à l'aide, si tu l'oses. Ici, personne n'a jamais répondu.", { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say('À toi, jamais.', { speaker: 'CROUTON' });
     SFX.sparkle();
     await this.say('CROUTON se souvient de CHUN-LI : "Plus on est nombreux, plus je suis fort." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
     this.lastSel = 3;
@@ -288,8 +287,8 @@ class BattleScene {
       { n: 'TAXE SUR LES ROULEMENTS', d: [16, 22], w: 3 },
       { n: 'JET DE ROUILLE', d: [14, 20], w: 3 },
       { n: 'ÉCRASEMENT DU TRÔNE', d: [24, 32], w: 2, heavy: true },
-      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical || Game.express ? 0 : 2, para: true },
-      { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: '"En fait, le roller derby, c\'est comme le foot..." Ce n\'est pas très efficace.' },
+      { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical ? 0 : 2, para: true },
+      { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: '"En fait, le roller derby, c\'est comme le foot, mais sans hors-jeu..." Ce n\'est pas très efficace.' },
     ];
     let r = Math.random() * moves.reduce((a, m) => a + m.w, 0);
     const m = moves.find((mv) => (r -= mv.w) < 0) || moves[0];
@@ -333,9 +332,9 @@ class BattleScene {
       }
       if (lastStand) {
         const lines = [
-          'Le coup aurait dû l\'achever... CROUTON est TOUJOURS debout !',
-          'CROUTON vacille... mais refuse de tomber !',
-          'Ses genouillères encaissent tout ! CROUTON est toujours debout !',
+          'Le coup aurait dû l\'achever... CROUTON garde le cap sur ses patins !',
+          'CROUTON vacille... mais sa rage est plus dure que l\'acier !',
+          'Ses genouillères encaissent le choc ! CROUTON ne plie pas !',
         ];
         await this.say(lines[Math.min(this.lastStands++, lines.length - 1)]);
       }

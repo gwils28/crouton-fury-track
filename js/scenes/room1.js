@@ -277,7 +277,6 @@ class Room1 extends TopDownRoom {
     // The patrol: red light, green light up to the chest
     this.stage = 'sneak';
     this.chest.bubble = true;
-    if (Game.express) { this.watch.asleep = true; return; } // the guard is already snoring
     SFX.alert();
     FX.shake(2, 0.3);
     await this.line(this.chunli, 'CHUN-LI', 'PATROUILLE ! Tout le monde fait semblant de travailler !');
