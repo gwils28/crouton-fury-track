@@ -175,7 +175,7 @@ const Sprites = (() => {
   derby.paillette = rebelSkater(pailletteRows, pailletteBackRows, pailletteSide, PAILLETTE_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
   derby.chunli = rebelSkater(chunliRows, chunliBackRows, chunliSide, CHUNLI_PAL, [[3, 8], [11, 16]], [[4, 8], [9, 14]]);
 
-  // ---------------- PATRIARCAT-MAX ----------------
+  // ---------------- MASCU-MUSCUL ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
   const maxRows = Gfx.patch(
     Gfx.mirrorHalf([
@@ -224,6 +224,15 @@ const Sprites = (() => {
       '...kPPPPk...', '...kPrrPk...', '...kPPPPk...', '...kPPPPk...', '...kkkkkk...',
     ],
     { k: '#1a0a10', y: '#ffe14d', Y: '#fff6b0', S: '#e8e8f0', P: '#9b5cff', r: '#ff5fa2' }
+  );
+
+  // Relic 3 in real life: steel bearing balls
+  const balls = Gfx.fromMap(
+    [
+      '............', '....kkkk....', '...khhSSk...', '...khSSsk...', '...kSSssk...', '.kkkkkkkkkk.',
+      'khhSSkkhhSSk', 'khSSskkhSSsk', 'kSSsskkSSssk', '.kkkk..kkkk.', '............',
+    ],
+    { k: '#1a0a10', h: '#ffffff', S: '#b8c0d0', s: '#78809a' }
   );
 
   const skates = Gfx.fromMap(
@@ -355,7 +364,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

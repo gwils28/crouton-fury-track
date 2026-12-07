@@ -151,6 +151,7 @@ class ChoiceBox {
 const REAL_RELICS = {
   1: { name: 'les MOUSQUETONS ARC-EN-CIEL !', sprite: 'carabiner' },
   2: { name: 'la LAMPE TORCHE REBELLE !', sprite: 'torch' },
+  3: { name: 'les BILLES D\'ACIER !', sprite: 'balls' },
 };
 
 class RelicModal {

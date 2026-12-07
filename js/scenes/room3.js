@@ -79,7 +79,7 @@ class Room3 {
   async intro() {
     const tok = Game.token;
     await Game.wait(0.6);
-    const sp = { speaker: 'PATRIARCAT-MAX' };
+    const sp = { speaker: 'MASCU-MUSCUL' };
     await UI.say(`${CONFIG.derbyLaps} tours, ${CONFIG.derbyTimeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi. Le reste, tu le découvriras en roulant...`, sp);
     if (tok !== Game.token) return;
     this.countdown();
@@ -317,7 +317,7 @@ class Room3 {
     FX.showBanner('TEMPS ÉCOULÉ !', { scale: 2, color: '#ff3b3b', life: 2.5, sub: pick(quips) });
     if (this.fails % 2 === 0) {
       await Game.wait(2.6);
-      FX.showBanner(`+${CONFIG.derbyBonusTime} SECONDES !`, { scale: 2, color: '#3ddc84', life: 2.5, sub: 'Patriarcat-Max s\'est endormi sur son chrono...' });
+      FX.showBanner(`+${CONFIG.derbyBonusTime} SECONDES !`, { scale: 2, color: '#3ddc84', life: 2.5, sub: 'Mascu-Muscul s\'est endormi sur son chrono...' });
     }
   }
 
@@ -329,8 +329,8 @@ class Room3 {
     for (let i = 0; i < 6; i++) FX.confetti(8);
     FX.showBanner('LIGNE D\'ARRIVÉE !', { scale: 2, rainbow: true, life: 2, sub: `Temps : ${this.elapsed.toFixed(1)} s` });
     await Game.wait(2.2);
-    const sp = { speaker: 'PATRIARCAT-MAX' };
-    await UI.say(['Impossible ! Sa glisse est trop fluide !', '...Mes certitudes viennent de déraper. Prends ta relique et file !'], sp);
+    const sp = { speaker: 'MASCU-MUSCUL' };
+    await UI.say(['Impossible ! Sa glisse est trop fluide !', '...J\'en perds mes BILLES ! Garde-les, et file !'], sp);
     await UI.open(new RelicModal(3));
     Game.goto('room4');
   }
@@ -363,7 +363,7 @@ class Room3 {
     });
     // Lieutenant in the infield + race HUD
     ctx.drawImage(Sprites.lieutenant, cx - 8, cy - 22 + (Math.floor(this.t * 2) % 2));
-    Font.draw(ctx, 'PATRIARCAT-MAX', cx, cy - 32, { align: 'center', color: '#ff9f1c', shadow: '#000' });
+    Font.draw(ctx, 'MASCU-MUSCUL', cx, cy - 32, { align: 'center', color: '#ff9f1c', shadow: '#000' });
     const left = Math.max(0, this.timeLimit - this.elapsed);
     const lapTxt = `TOUR ${Math.min(this.lap + 1, CONFIG.derbyLaps)}/${CONFIG.derbyLaps}`;
     // Infield legend: what the puddles and the bolts do
