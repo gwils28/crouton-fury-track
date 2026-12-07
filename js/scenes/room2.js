@@ -159,7 +159,7 @@ class Room2 extends TopDownRoom {
       this.frozen = true;
       await Game.wait(0.6);
       await UI.say([
-        'Le Couloir des War Boys. Trois gardes patrouillent... Évite leurs CÔNES DE VISION ROUGES !',
+        'Le Couloir des War Boys. Trois gardes patrouillent... Évite la LUMIÈRE ROUGE de leurs LAMPES !',
         'Cache-toi derrière les caisses. Le TERMINAL au fond du couloir ouvre la porte.',
       ]);
       this.frozen = false;
@@ -220,7 +220,7 @@ class Room2 extends TopDownRoom {
     this.frozen = false;
     if (this.catches === 3 && this.sleepy < 1) {
       this.sleepy = 1;
-      await UI.say('Les War Boys bâillent... À force de crier, leur vigilance baisse ! (cônes de vision réduits)');
+      await UI.say('Les War Boys bâillent... À force de crier, leur vigilance baisse ! (lampes moins puissantes)');
     } else if (this.catches === 6 && this.sleepy < 2) {
       this.sleepy = 2;
       await UI.say('Les War Boys se sont endormis debout. Zzz... Faufile-toi jusqu\'au terminal !');
@@ -247,10 +247,11 @@ class Room2 extends TopDownRoom {
     FX.shake(3, 0.5);
     this.setTile(23, 5, 'o');
     FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 20, ['#ffd23f', '#5a6074'], { speed: 70 });
-    await UI.say('ACCÈS AUTORISÉ. Bienvenue, Meute. La porte blindée coulisse dans un grincement satisfaisant.');
+    this.sleepy = 2; // the red lights go out: guards stop chasing once the door is open
+    await UI.say('ACCÈS AUTORISÉ. Bienvenue, Meute. Les lampes rouges s\'éteignent. Il en reste une, par terre...');
+    await UI.say("Ils me traquaient avec leur lumière. Maintenant, c'est moi qui éclaire.", { speaker: 'CROUTON' });
     await UI.open(new RelicModal(2));
     this.exit.active = true;
-    this.sleepy = 2; // guards stop chasing once the door is open
     this.frozen = false;
   }
 

@@ -217,6 +217,15 @@ const Sprites = (() => {
     { k: '#1a0a10', S: '#e8e8f0', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] }
   );
 
+  // Relic 2 in real life: a mini torch
+  const torch = Gfx.fromMap(
+    [
+      '.y...yy...y.', '..y..yy..y..', '............', '..kkkkkkkk..', '..kYYYYYYk..', '..kSSSSSSk..',
+      '...kPPPPk...', '...kPrrPk...', '...kPPPPk...', '...kPPPPk...', '...kkkkkk...',
+    ],
+    { k: '#1a0a10', y: '#ffe14d', Y: '#fff6b0', S: '#e8e8f0', P: '#9b5cff', r: '#ff5fa2' }
+  );
+
   const skates = Gfx.fromMap(
     [
       '..kkkk........', '..kWWk........', '..kWbk........', '..kWWkkkk.....', '..kWWWbWWkk...',
@@ -346,7 +355,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */
