@@ -306,7 +306,7 @@ class Room4 extends TopDownRoom {
       FX.sparks(179 + this.padlocks * 13, PLAY_Y + 9, 24);
       await Game.wait(0.35);
     }
-    await UI.say('Prends cette 4e relique et va déboulonner le tyran !', sp);
+    await UI.say('Voici 4 BOULONS de rechange. Lance-les au tyran de ma part !', sp);
     await UI.open(new RelicModal(4));
     // The bot rolls aside, away from the player, and the elevator opens
     const side = this.player.x < this.bot.x ? 2 : -2;

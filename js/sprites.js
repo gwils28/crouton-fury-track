@@ -235,6 +235,15 @@ const Sprites = (() => {
     { k: '#1a0a10', h: '#ffffff', S: '#b8c0d0', s: '#78809a' }
   );
 
+  // Relic 4 in real life: the four bolts
+  const bolt = Gfx.fromMap(
+    [
+      '..kkkkkkkk..', '.khyykyyyYk.', '.khyykyyyYk.', '.kyyykyyYYk.', '..kkkkkkkk..', '....khSk....',
+      '....kssk....', '....khSk....', '....kssk....', '....khSk....', '.....kk.....',
+    ],
+    { k: '#1a0a10', h: '#fff6b0', y: '#ffd23f', Y: '#d4a017', S: '#b8c0d0', s: '#78809a' }
+  );
+
   const skates = Gfx.fromMap(
     [
       '..kkkk........', '..kWWk........', '..kWbk........', '..kWWkkkk.....', '..kWWWbWWkk...',
@@ -364,7 +373,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, bolt, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

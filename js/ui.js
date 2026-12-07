@@ -147,11 +147,12 @@ class ChoiceBox {
 }
 
 /* ---------------- Relic modal: the "real chest" hybrid mechanic ---------------- */
-// Real-life relics with their own name and picture; the others use the generic magnet
+// The real-life relic handed over after each room
 const REAL_RELICS = {
   1: { name: 'les MOUSQUETONS ARC-EN-CIEL !', sprite: 'carabiner' },
   2: { name: 'la LAMPE TORCHE REBELLE !', sprite: 'torch' },
   3: { name: 'les BILLES D\'ACIER !', sprite: 'balls' },
+  4: { name: 'les 4 BOULONS REBELLES !', sprite: 'bolt' },
 };
 
 class RelicModal {
@@ -204,9 +205,9 @@ class RelicModal {
       Gfx.rect(ctx, W / 2 + Math.cos(a) * 30, y + 60 + Math.sin(a) * 20, 2, 2, RAINBOW[i % 6]);
     }
     const real = REAL_RELICS[this.n];
-    ctx.drawImage(real ? Sprites[real.sprite] : Sprites.relic, Math.round(W / 2 - rw / 2), y + 44, rw, 33);
-    Font.draw(ctx, real ? `Relique ${this.n}/4 : demande au Maître du Jeu de te remettre` : 'Demande au Maître du Jeu de te remettre', W / 2, y + 90, { align: 'center', color: '#ffffff' });
-    Font.draw(ctx, real ? real.name : `la RELIQUE MAGNÉTIQUE n°${this.n}/4 !`, W / 2, y + 104, { align: 'center', scale: 2, rainbow: true, shadow: '#000' });
+    ctx.drawImage(Sprites[real.sprite], Math.round(W / 2 - rw / 2), y + 44, rw, 33);
+    Font.draw(ctx, `Relique ${this.n}/4 : demande au Maître du Jeu de te remettre`, W / 2, y + 90, { align: 'center', color: '#ffffff' });
+    Font.draw(ctx, real.name, W / 2, y + 104, { align: 'center', scale: 2, rainbow: true, shadow: '#000' });
     // Collected slots
     for (let i = 0; i < 4; i++) {
       const on = i < this.n;
