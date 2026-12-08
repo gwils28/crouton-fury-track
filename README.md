@@ -98,7 +98,10 @@ js/world.js         héroïne, entités, salles en tuiles (collisions, interacti
 js/track.js         piste ovale de roller derby (géométrie, rails, décor), partagée par le SAS 3 et le bonus
 js/scenes/*.js      titre + intro, SAS 1 à 5, combat, victoire, match bonus (derby.js)
 js/main.js          machine à états, transitions, boucle de jeu
+bump-version.sh     nouveau numéro de version des fichiers (cache des navigateurs)
 ```
+
+**Avant chaque commit qui change le jeu**, lancer `./bump-version.sh` : les navigateurs rechargent alors tous les fichiers en même temps que la nouvelle page. La page elle-même peut rester en cache 10 minutes : ne rien pousser juste avant la partie.
 
 Résolution interne 384x216 (16:9), mise à l'échelle avec `image-rendering: pixelated`.
 
