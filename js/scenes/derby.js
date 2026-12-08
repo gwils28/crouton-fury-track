@@ -19,7 +19,7 @@ const DERBY = {
 const DERBY_CHARS = [
   { id: 'crouton', name: 'CROUTON', spd: 4, agi: 4, pow: 3, desc: 'La légende des Terres Désolées : équilibrée et redoutable.' },
   { id: 'molette', name: 'MOLETTE', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
-  { id: 'paillette', name: 'PAILLETTE', spd: 5, agi: 3, pow: 2, desc: 'Rapide comme une paillette au vent, mais légère.' },
+  { id: 'paillette', name: 'PAILLETTE LA CAGOLE', spd: 5, agi: 3, pow: 2, desc: 'Rapide comme une paillette au vent, mais légère.' },
   { id: 'chunli', name: 'CHUN-LI', spd: 3, agi: 2, pow: 5, desc: 'Long à lancer, mais ses hip checks font trembler la piste.' },
 ];
 
@@ -605,7 +605,9 @@ class DerbyScene {
       const bob = on ? Math.round(Math.sin(this.t * 6) * 2) : 0;
       Gfx.shadow(ctx, r.x + r.w / 2, r.y + 54, 16, 4);
       this.drawCharIcon(ctx, c, r.x + r.w / 2, r.y + 54 + bob);
-      Font.draw(ctx, c.name, r.x + r.w / 2, r.y + 62, { align: 'center', color: on ? '#ffe14d' : '#ffffff' });
+      // Long names take two lines
+      const label = Font.wrap(c.name, 11);
+      label.forEach((l, k) => Font.draw(ctx, l, r.x + r.w / 2, r.y + (label.length > 1 ? 58 : 62) + k * 9, { align: 'center', color: on ? '#ffe14d' : '#ffffff' }));
       [['VIT', c.spd], ['AGI', c.agi], ['PUI', c.pow]].forEach(([lab, v], k) => {
         const yy = r.y + 78 + k * 12;
         Font.draw(ctx, lab, r.x + 8, yy, { color: '#c8c0e0' });
@@ -640,7 +642,7 @@ class DerbyScene {
     Font.draw(ctx, 'LES RÈGLES (VERSION EXPRESS)', W / 2, 30, { align: 'center', color: '#ffe14d' });
     const me = DERBY_CHARS[this.charSel];
     const lines = [
-      [`★ Tu joues ${me.name}, JAMMER (étoile, anneau jaune).`, '#ffffff'],
+      [`★ Tu joues ${me.name}, JAMMER (anneau jaune).`, '#ffffff'],
       ['  Tes 2 coéquipiers bloquent le jammer adverse.', '#c8c0e0'],
       ['• On patine dans le sens ANTI-HORAIRE.', '#ffffff'],
       ['• 1er passage à travers le pack : 0 point.', '#ffffff'],

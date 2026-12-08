@@ -117,7 +117,7 @@ const Sprites = (() => {
   const mechBackRows = Gfx.mirrorHalf(['.......m', '......mm', '....ssmm', '....kkkk', '....ssmm', '....sssm', '....Ssss', '.....SSs', ...MECH_BODY]);
   const mechanicBack = skateBack(mechBackRows, MECH_PAL);
 
-  // Paillette (rainbow mohawk, purple overalls, pride sash)
+  // Paillette la Cagole, lesbian cagole from Marseille (rainbow mohawk, purple overalls, pride sash)
   const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
   const mohawk = [[7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3']];
   const pailletteRows = Gfx.patch(mechRows, [

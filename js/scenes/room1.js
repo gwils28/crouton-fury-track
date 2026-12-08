@@ -64,7 +64,7 @@ class Room1 extends TopDownRoom {
   help() {
     return {
       cell: 'Approche-toi de la GRILLE pour écouter',
-      paillette: 'Parle à PAILLETTE, près de la table',
+      paillette: 'Parle à PAILLETTE LA CAGOLE, près de la table',
       sneak: this.watch.asleep ? 'Le garde dort : va ouvrir le COFFRE, en haut à droite' : 'Va au COFFRE ! Quand le garde REGARDE, ne bouge plus !',
       chunli: 'Parle à CHUN-LI, devant la porte de sortie',
     }[this.stage];
@@ -108,10 +108,10 @@ class Room1 extends TopDownRoom {
     FX.shake(3, 0.3);
     await UI.say('HÉ ! Y A UN TRUC QUI BOUGE, LÀ !', { speaker: 'WAR BOY' });
     await UI.say(pick([
-      "Mais non, chef ! C'est juste... une serpillière à roulettes. Nouveau modèle.",
-      "Ça ? C'est un courant d'air, chef. Un courant d'air avec des locks.",
-      'Vous travaillez trop, chef. Buvez un peu d\'huile, ça va passer.',
-    ]), { speaker: 'PAILLETTE' });
+      "Mais non, chef, vous y êtes fada ! C'est juste... une serpillière à roulettes. Le nouveau modèle, tout droit sorti du ouaille !",
+      "Ça ? C'est juste un gros coup de mistral, chef. Un courant d'air avec des locks, quoi !",
+      "Vous travaillez trop, chef, vous avez le boulon qui chauffe. Allez, buvez un peu d'huile, ça va vous détendre le casticot !",
+    ]), { speaker: 'PAILLETTE LA CAGOLE' });
     this.player.x = 196;
     this.player.y = 112;
     w.t = 0;
@@ -202,7 +202,7 @@ class Room1 extends TopDownRoom {
     this.bars.disabled = true;
     this.player.dir = 'right';
     await this.line(this.chunli, 'CHUN-LI', "La MUTINERIE, c'est ce soir. Qui affronte IMMORTAN ROUILLE ?");
-    await this.line(this.paillette, 'PAILLETTE', "Pas moi, j'ai les ongles qui sèchent.");
+    await this.line(this.paillette, 'PAILLETTE LA CAGOLE', "Oh, pas moi, fada ! J'ai les ongles qui sèchent, j'ai pas envie de me péter une résine !");
     await this.line(this.molette, 'MOLETTE', "Il faudrait quelqu'un de rapide, de costaud, et d'un peu inconscient. Une JAMMEUSE, quoi.");
     const c = await UI.choose("CROUTON n'en a pas perdu une miette. Comment attirer leur attention ?", [
       'Psst ! Une jammeuse, ça vous irait ?',
@@ -231,7 +231,7 @@ class Room1 extends TopDownRoom {
     await UI.say('EXACT ! Une espionne aurait dit "pneu". Recule, j\'ouvre !', sp);
     await this.openGate();
     await this.walk(this.chunli, 342, 98, 0.8);
-    await UI.say('Va voir PAILLETTE. Une jammeuse sans patins, c\'est comme une clé sans boulon !', sp);
+    await UI.say('Va voir PAILLETTE LA CAGOLE. Une jammeuse sans patins, c\'est comme une clé sans boulon !', sp);
     this.stage = 'paillette';
     this.paillette.bubble = true;
   }
@@ -249,7 +249,7 @@ class Room1 extends TopDownRoom {
 
   async talkMolette() {
     const text = {
-      paillette: 'PAILLETTE est près de la table. Rien ne brille ici sans qu\'elle le sache !',
+      paillette: 'PAILLETTE LA CAGOLE est près de la table. Rien ne brille ici sans qu\'elle le sache !',
       sneak: 'Le garde compte jusqu\'à trois, puis il regarde. Quand il regarde, tu es une statue !',
       chunli: 'CHUN-LI t\'attend devant la porte.',
       done: 'Fonce, camarade ! Et que la glisse soit avec toi !',
@@ -258,22 +258,22 @@ class Room1 extends TopDownRoom {
   }
 
   async talkPaillette() {
-    const sp = { speaker: 'PAILLETTE' };
+    const sp = { speaker: 'PAILLETTE LA CAGOLE' };
     if (this.stage === 'sneak') return UI.say('Le coffre est plus haut, contre le mur. Avance quand le garde compte, et fige-toi quand il regarde !', sp);
-    if (this.stage !== 'paillette') return UI.say('Ils te vont à ravir ! Le tyran va en perdre ses boulons.', sp);
+    if (this.stage !== 'paillette') return UI.say("Toi, tié le sang, ils te vont à ravir, ma fille ! T'es tarpin belle.", sp);
     this.paillette.bubble = false;
-    await UI.say("Salut, beauté ! Moi, c'est PAILLETTE. Tes patins ? Je les ai repris aux War Boys. Une devinette, et je te dis où !", sp);
+    await UI.say("Bien ou quoi, ma beauté ! Moi, c'est PAILLETTE LA CAGOLE. Tes patins ? Je les ai rackettés aux War Boys en douce. Allez, une petite devinette, et je te dis où !", sp);
     await this.riddle(
-      "Je nais d'une averse et d'un rayon. On cherche un trésor à mes pieds, on me trouve en tête de cortège. Qui suis-je ?",
+      "Je nais d'une averse et d'un rayon de soleil. On cherche un trésor à mes pieds, mais on me trouve en tête de cortège. Qui suis-je, dis-moi un peu ?",
       ['Un drapeau', 'Un parapluie', 'Un arc-en-ciel'], 2,
       {
-        0: "Un drapeau ? Tu brûles, chérie ! Mais lui ne naît pas d'une averse. Réessaie !",
-        1: "Un parapluie ? Le seul trésor à ses pieds, c'est une flaque. Réessaie !",
+        0: "Un drapeau ? Oh peuchère, tu brûles, chérie ! Mais le drapeau, il naît pas d'une averse. Réessaie, va !",
+        1: "Un parapluie ? Vé le, l'autre ! Le seul trésor à ses pieds, c'est une flaque de boue. Allez, cogite encore !",
       }, sp
     );
     for (let i = 0; i < 4; i++) FX.confetti(6);
     SFX.sparkle();
-    await UI.say("L'ARC-EN-CIEL, OUI ! Tes PATINS sont dans le COFFRE, plus haut dans la pièce. Je les ai même fait briller !", sp);
+    await UI.say("L'ARC-EN-CIEL, bien, Mashallah ! Vé, tes PATINS sont dans le COFFRE, un peu plus haut dans la pièce. Je te les ai bichonnés, ils brillent tarpin !", sp);
     // The patrol: red light, green light up to the chest
     this.stage = 'sneak';
     this.chest.bubble = true;

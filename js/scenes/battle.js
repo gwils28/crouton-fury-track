@@ -10,7 +10,7 @@ const MOVES = [
 // The rebel mechanics answering the pack call (x: final screen position, ty: where the beam hits the boss)
 const REBELS = [
   { name: 'MOLETTE', sprite: 'mechanicBack', x: 4, beam: '#ff9f1c', ty: 26, line: "Une grille, ça s'ouvre. Un tyran, ça se démonte." },
-  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 100, beam: '#ff5fa2', ty: 74, line: 'Oh vé le, peuchère ! De mes ongles je vais t\'empaler !' },
+  { name: 'PAILLETTE LA CAGOLE', sprite: 'pailletteBack', x: 100, beam: '#ff5fa2', ty: 74, line: 'Oh vé le, peuchère ! De mes ongles je vais t\'empaler !' },
   { name: 'CHUN-LI', sprite: 'chunliBack', x: 146, beam: '#5bcefa', ty: 88, line: [
     "Faites-moi de la place, mes adelphes : le service public n'a jamais de sièges adaptés à mon derrière !",
     'Et toi, tu vas te manger le plus gros Asian Booty Block E-V-E-R !!!',
