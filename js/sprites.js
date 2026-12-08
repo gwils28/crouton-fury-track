@@ -117,15 +117,17 @@ const Sprites = (() => {
   const mechBackRows = Gfx.mirrorHalf(['.......m', '......mm', '....ssmm', '....kkkk', '....ssmm', '....sssm', '....Ssss', '.....SSs', ...MECH_BODY]);
   const mechanicBack = skateBack(mechBackRows, MECH_PAL);
 
-  // Paillette la Cagole, lesbian cagole from Marseille (rainbow mohawk, purple top, pride sash,
+  // Paillette la Cagole, lesbian cagole from Marseille (rainbow mohawk, low-cut white top, pride sash, red lipstick,
   // very short pink miniskirt, bright red stilettos; red boots when she skates)
-  const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', q: '#ff2e93', Q: '#b8126a', H: '#ff1a2e', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
+  const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', r: '#ff1a2e', o: '#ffffff', O: '#cfc6e0', t: '#ffffff', q: '#ff2e93', Q: '#b8126a', H: '#ff1a2e', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
   const mohawk = [[7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3']];
   // From the waist down: miniskirt, bare legs, feet (f: turned into skates)
   const skirtHalf = ['..sqqqqq', '..qqQqqQ', '.....ss.', '.....ss.', '.....ss.', '.....ss.', '.....ss.', '....fff.', '....fff.'];
   const withSkirt = (rows) => [...rows.slice(0, 13), ...Gfx.mirrorHalf(skirtHalf)];
   const pailletteRows = Gfx.patch(withSkirt(mechRows), [
     ...WRENCH,
+    // Neckline
+    ...[5, 6, 7, 8, 9, 10].map((x) => [x, 8, 's']), ...[6, 7, 8, 9].map((x) => [x, 9, 's']), [7, 10, 'S'], [8, 10, 'S'], [10, 10, 'o'], [9, 11, 'o'],
     ...mohawk,
     [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'],
   ]);
@@ -165,7 +167,7 @@ const Sprites = (() => {
   const pailletteSide = Gfx.patch(
     ['......1111......', '.....22222......', '.....s333ss.....', ...mechSide.slice(3, 13),
       '.....qqssqq.....', '....qqQqqQqq....', ...Array(5).fill('.....ss..ss.....'), ...mechSide.slice(20)],
-    [[5, 10, '1'], [6, 10, '2'], [9, 11, '3'], [9, 12, '4'], [10, 12, '5']]
+    [[9, 8, 's'], [10, 8, 's'], [10, 9, 's'], [5, 10, '1'], [6, 10, '2'], [9, 11, '3'], [9, 12, '4'], [10, 12, '5']]
   );
   const geikoSide = Gfx.patch(
     [
