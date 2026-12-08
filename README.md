@@ -34,7 +34,7 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Étape | Contenu | Relique |
 |---|---|---|
 | Intro | 3 dialogues façon Pokémon | |
-| SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette la Cagole indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Chun-Li ouvre la porte et promet l'aide des rebelles | 1/4 : mousquetons arc-en-ciel |
+| SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette la Cagole indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Geiko Sumo ouvre la porte et promet l'aide des rebelles | 1/4 : mousquetons arc-en-ciel |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes et leurs lampes rouges) + digicode | 2/4 : mini lampe torche |
 | SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 : billes d'acier |
 | SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite et les resserrer (jauge de timing) : Bricolo-Bot fait alors sauter les 3 cadenas de l'ascenseur | 4/4 : 4 boulons |
@@ -50,7 +50,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
   - **Crouton** : équilibrée ;
   - **Paillette la Cagole** : lesbienne et cagole de Marseille, la plus rapide ;
   - **Molette** : le plus agile ;
-  - **Chun-Li** : les hip checks les plus puissants.
+  - **Geiko Sumo** : les hip checks les plus puissants.
 
   Les deux autres membres de l'équipe sont deux des autres personnages.
 - **3 niveaux** de War Boys :
@@ -62,7 +62,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 
 ## Aide-mémoire du Maître du Jeu (spoilers)
 
-- Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette la Cagole), puis **un mousqueton** (Chun-Li).
+- Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette la Cagole), puis **un mousqueton** (Geiko Sumo).
 - Relique 1 (réelle) : un lot de **mousquetons arc-en-ciel**, signe d'appartenance à la meute des mécanos rebelles queer.
 - Relique 2 (réelle) : une **mini lampe torche**, à accrocher à un mousqueton. Pour la mise en scène : éteindre le salon et la remettre allumée.
 - Relique 3 (réelle) : des **billes d'acier** de roulement (« J'en perds mes BILLES ! »). À garder hors de portée des jeunes enfants (risque d'étouffement), dans une petite fiole fermée par exemple. Jamais de billes aimantées.

@@ -101,12 +101,12 @@ const Sprites = (() => {
     '....ooo.', '....ooo.', '....ooo.', '....ooo.', '...ffff.', '...ffff.',
   ];
   const WRENCH = [[14, 9, 'z'], [15, 9, 'z'], [14, 10, 'z'], [14, 11, 'z'], [14, 12, 'z'], [13, 13, 'z'], [15, 13, 'z']];
-  /** Breathing animation: the second frame stretches the body by one pixel. */
-  const idle = (rows, pal) => [
+  /** Breathing animation: the second frame stretches the body by one pixel (doubles row `at`). */
+  const idle = (rows, pal, at = 14) => [
     Gfx.fromMap(['.'.repeat(rows[0].length), ...rows], pal),
-    Gfx.fromMap([...rows.slice(0, 15), rows[14], ...rows.slice(15)], pal),
+    Gfx.fromMap([...rows.slice(0, at + 1), ...rows.slice(at)], pal),
   ];
-  const skateBack = (rows, pal) => Gfx.fromMap(toSkates(rows), pal);
+  const skateBack = (rows, pal, boot) => Gfx.fromMap(toSkates(rows, boot), pal);
 
   // The first mechanic (pink mohawk, orange overalls)
   const mechRows = Gfx.patch(
@@ -117,37 +117,43 @@ const Sprites = (() => {
   const mechBackRows = Gfx.mirrorHalf(['.......m', '......mm', '....ssmm', '....kkkk', '....ssmm', '....sssm', '....Ssss', '.....SSs', ...MECH_BODY]);
   const mechanicBack = skateBack(mechBackRows, MECH_PAL);
 
-  // Paillette la Cagole, lesbian cagole from Marseille (rainbow mohawk, purple overalls, pride sash)
-  const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
+  // Paillette la Cagole, lesbian cagole from Marseille (rainbow mohawk, purple top, pride sash,
+  // very short pink miniskirt, bright red stilettos; red boots when she skates)
+  const PAILLETTE_PAL = { ...MECH_PAL, s: '#e8b08a', S: '#c08a66', g: '#ffe14d', o: '#9b5cff', O: '#6d3ac0', t: '#ff5fa2', q: '#ff2e93', Q: '#b8126a', H: '#ff1a2e', 1: R[0], 2: R[1], 3: R[2], 4: R[3], 5: R[4], 6: R[5] };
   const mohawk = [[7, 0, '1'], [8, 0, '1'], [6, 1, '2'], [7, 1, '2'], [8, 1, '2'], [9, 1, '2'], [6, 2, '3'], [7, 2, '3'], [8, 2, '3'], [9, 2, '3']];
-  const pailletteRows = Gfx.patch(mechRows, [
+  // From the waist down: miniskirt, bare legs, feet (f: turned into skates)
+  const skirtHalf = ['..sqqqqq', '..qqQqqQ', '.....ss.', '.....ss.', '.....ss.', '.....ss.', '.....ss.', '....fff.', '....fff.'];
+  const withSkirt = (rows) => [...rows.slice(0, 13), ...Gfx.mirrorHalf(skirtHalf)];
+  const pailletteRows = Gfx.patch(withSkirt(mechRows), [
+    ...WRENCH,
     ...mohawk,
-    [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'], [10, 13, '1'], [11, 13, '2'],
+    [4, 10, '1'], [5, 10, '2'], [6, 11, '3'], [7, 11, '4'], [8, 12, '5'], [9, 12, '6'],
   ]);
-  const paillette = idle(pailletteRows, PAILLETTE_PAL);
-  const pailletteBackRows = Gfx.patch(mechBackRows, [...mohawk, [6, 4, '4'], [7, 4, '4'], [8, 4, '4'], [9, 4, '4'], [7, 5, '5'], [8, 5, '5']]);
-  const pailletteBack = skateBack(pailletteBackRows, PAILLETTE_PAL);
+  const pailletteHeels = [...pailletteRows.slice(0, -2), ...Gfx.mirrorHalf(['....HHH.', '....H.H.'])];
+  const paillette = idle(pailletteHeels, PAILLETTE_PAL, 9);
+  const pailletteBackRows = Gfx.patch(withSkirt(mechBackRows), [...mohawk, [6, 4, '4'], [7, 4, '4'], [8, 4, '4'], [9, 4, '4'], [7, 5, '5'], [8, 5, '5']]);
+  const pailletteBack = skateBack(pailletteBackRows, PAILLETTE_PAL, 'H');
 
-  // Chun-Li (20 px wide: big build, beard, two covered buns, blue and gold overalls, flag patch)
-  const CHUNLI_PAL = {
+  // Geiko Sumo (20 px wide: big build, beard, two covered buns, blue and gold overalls, flag patch)
+  const GEIKO_PAL = {
     h: '#1c1826', H: '#3a3040', B: '#f4f4f4', b: '#c8c0d8', s: '#dba878', S: '#b07f55', e: '#111111', r: '#8a3a3a',
     u: '#2a58c8', U: '#1c3c90', y: '#ffd23f', f: '#3a2a20', W: '#f4f4f4', w: '#ffdd33', k: '#222222', 1: '#5bcefa', 2: '#f5a9b8', 3: '#ffffff',
   };
-  const CHUNLI_LEGS = ['...uuuuuuu', '...uuuuuu.', '...uuuuuu.', '...uuuuuu.', '...fffff..', '...fffff..'];
-  const chunliRows = Gfx.patch(
+  const GEIKO_LEGS = ['...uuuuuuu', '...uuuuuu.', '...uuuuuu.', '...uuuuuu.', '...fffff..', '...fffff..'];
+  const geikoRows = Gfx.patch(
     Gfx.mirrorHalf([
       '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhsss', '.....hsess', '.....ssess', '.....Hssss', '.....HHHHr',
-      '...uuyyHHH', '..uuuuuyyy', '.suuuuuuuu', '.ssuuuuuuu', '.ssuuuuuuu', '.ssyyyyyyy', ...CHUNLI_LEGS,
+      '...uuyyHHH', '..uuuuuyyy', '.suuuuuuuu', '.ssuuuuuuu', '.ssuuuuuuu', '.ssyyyyyyy', ...GEIKO_LEGS,
     ]),
     [[12, 8, '1'], [13, 8, '1'], [14, 8, '1'], [12, 9, '2'], [13, 9, '2'], [14, 9, '2'], [12, 10, '3'], [13, 10, '3'], [14, 10, '3'],
       [12, 11, '2'], [13, 11, '2'], [14, 11, '2'], [12, 12, '1'], [13, 12, '1'], [14, 12, '1']]
   );
-  const chunli = idle(chunliRows, CHUNLI_PAL);
-  const chunliBackRows = Gfx.mirrorHalf([
+  const geiko = idle(geikoRows, GEIKO_PAL);
+  const geikoBackRows = Gfx.mirrorHalf([
     '....BB.hhh', '...BBbhhhh', '....bhhhhh', '.....hhhhh', '.....hhhhh', '.....shhhh', '.....sssss', '......SSSS',
-    '...uuyyyyy', '..uuuuuuuu', '.suuuuuUuu', '.ssuuuuuUu', '.ssuuuuuuU', '.ssyyyyyyy', ...CHUNLI_LEGS,
+    '...uuyyyyy', '..uuuuuuuu', '.suuuuuUuu', '.ssuuuuuUu', '.ssuuuuuuU', '.ssyyyyyyy', ...GEIKO_LEGS,
   ]);
-  const chunliBack = skateBack(chunliBackRows, CHUNLI_PAL);
+  const geikoBack = skateBack(geikoBackRows, GEIKO_PAL);
 
   // Side views (facing right) and the full skating sets for the bonus match
   const mechSide = [
@@ -157,10 +163,11 @@ const Sprites = (() => {
     '.....ooo.ooo....', '.....ooo.ooo....', '.....ffff.ffff..', '.....ffff.ffff..',
   ];
   const pailletteSide = Gfx.patch(
-    ['......1111......', '.....22222......', '.....s333ss.....', ...mechSide.slice(3)],
-    [[5, 10, '1'], [6, 10, '2'], [9, 11, '3'], [9, 12, '4'], [10, 12, '5'], [10, 13, '6']]
+    ['......1111......', '.....22222......', '.....s333ss.....', ...mechSide.slice(3, 13),
+      '.....qqssqq.....', '....qqQqqQqq....', ...Array(5).fill('.....ss..ss.....'), ...mechSide.slice(20)],
+    [[5, 10, '1'], [6, 10, '2'], [9, 11, '3'], [9, 12, '4'], [10, 12, '5']]
   );
-  const chunliSide = Gfx.patch(
+  const geikoSide = Gfx.patch(
     [
       '.....BB.hhhhh.......', '....BBBhhhhhhh......', '.....bhhhhhhhh......', '......hhhhhsss......', '......hhhhsses......', '......hhhsssess.....',
       '......shhsssss......', '......SHHHHHrr......', '.....uuyyHHHH.......', '....uuuuuyyyuu......', '....uuussuuuuuu.....', '....uuussuuuuuuu....',
@@ -172,8 +179,8 @@ const Sprites = (() => {
   const rebelSkater = (front, back, side, pal, ...legs) => character(toSkates(front), toSkates(back), toSkates(side), pal, ...legs);
   const SIDE_LEGS = [[5, 8], [9, 13]];
   derby.molette = rebelSkater(mechRows, mechBackRows, mechSide, MECH_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
-  derby.paillette = rebelSkater(pailletteRows, pailletteBackRows, pailletteSide, PAILLETTE_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
-  derby.chunli = rebelSkater(chunliRows, chunliBackRows, chunliSide, CHUNLI_PAL, [[3, 8], [11, 16]], [[4, 8], [9, 14]]);
+  derby.paillette = character(...[pailletteRows, pailletteBackRows, pailletteSide].map((r) => toSkates(r, 'H')), PAILLETTE_PAL, [[3, 6], [9, 12]], SIDE_LEGS);
+  derby.geiko = rebelSkater(geikoRows, geikoBackRows, geikoSide, GEIKO_PAL, [[3, 8], [11, 16]], [[4, 8], [9, 14]]);
 
   // ---------------- MASCU-MUSCUL ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
@@ -373,7 +380,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, chunli, chunliBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, bolt, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, geiko, geikoBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, bolt, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

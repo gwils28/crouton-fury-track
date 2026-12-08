@@ -20,7 +20,7 @@ const DERBY_CHARS = [
   { id: 'crouton', name: 'CROUTON', spd: 4, agi: 4, pow: 3, desc: 'La légende des Terres Désolées : équilibrée et redoutable.' },
   { id: 'molette', name: 'MOLETTE', spd: 3, agi: 5, pow: 3, desc: 'Vire, freine et accélère en un éclair.' },
   { id: 'paillette', name: 'PAILLETTE LA CAGOLE', spd: 5, agi: 3, pow: 2, desc: 'Rapide comme une paillette au vent, mais légère.' },
-  { id: 'chunli', name: 'CHUN-LI', spd: 3, agi: 2, pow: 5, desc: 'Long à lancer, mais ses hip checks font trembler la piste.' },
+  { id: 'geiko', name: 'GEIKO SUMO', spd: 3, agi: 2, pow: 5, desc: 'Long à lancer, mais ses hip checks font trembler la piste.' },
 ];
 
 const DERBY_LEVELS = [

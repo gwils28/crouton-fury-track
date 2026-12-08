@@ -1,7 +1,7 @@
 /*
  * SAS 1 : La Cellule de la Rouille.
  * Crouton overhears the rebel mechanics, offers her help, then three riddles drive the story:
- * Molette (gate), Paillette (skates, after a "red light, green light" sneak), Chun-Li (exit door).
+ * Molette (gate), Paillette (skates, after a "red light, green light" sneak), Geiko Sumo (exit door).
  */
 class Room1 extends TopDownRoom {
   constructor() {
@@ -21,7 +21,7 @@ class Room1 extends TopDownRoom {
     this.hud = true;
     this.player = new Player(48, 60, false);
     this.player.dir = 'down';
-    this.stage = 'cell'; // cell -> paillette -> sneak -> chunli -> done
+    this.stage = 'cell'; // cell -> paillette -> sneak -> geiko -> done
     this.watch = { t: 0, caught: 0, asleep: false }; // War Boy behind the hatch
 
     // Spot at the bars from which Crouton can listen
@@ -33,7 +33,7 @@ class Room1 extends TopDownRoom {
     // The three rebels, plotting around the table
     this.molette = new Entity({ x: 178, y: 82, sprite: Sprites.mechanic, range: 22, interact: () => this.talkMolette() });
     this.paillette = new Entity({ x: 240, y: 82, sprite: Sprites.paillette, range: 22, interact: () => this.talkPaillette() });
-    this.chunli = new Entity({ x: 208, y: 62, sprite: Sprites.chunli, hw: 9, range: 24, interact: () => this.talkChunli() });
+    this.geiko = new Entity({ x: 208, y: 62, sprite: Sprites.geiko, hw: 9, range: 24, interact: () => this.talkGeiko() });
     // Chest at the top of the room, holding the quad skates
     this.chest = new Entity({
       x: 320, y: 34, hw: 9, hh: 6, range: 22, promptY: 30, bubbleY: 32,
@@ -45,7 +45,7 @@ class Room1 extends TopDownRoom {
         }
       },
     });
-    this.entities.push(this.bars, this.molette, this.paillette, this.chunli, this.chest);
+    this.entities.push(this.bars, this.molette, this.paillette, this.geiko, this.chest);
 
     this.exit = { x: 362, y: 76, w: 30, h: 24, active: false, once: true, fn: () => this.leave() };
     this.triggers.push(this.exit);
@@ -66,7 +66,7 @@ class Room1 extends TopDownRoom {
       cell: 'Approche-toi de la GRILLE pour écouter',
       paillette: 'Parle à PAILLETTE LA CAGOLE, près de la table',
       sneak: this.watch.asleep ? 'Le garde dort : va ouvrir le COFFRE, en haut à droite' : 'Va au COFFRE ! Quand le garde REGARDE, ne bouge plus !',
-      chunli: 'Parle à CHUN-LI, devant la porte de sortie',
+      geiko: 'Parle à GEIKO SUMO, devant la porte de sortie',
     }[this.stage];
   }
 
@@ -201,7 +201,7 @@ class Room1 extends TopDownRoom {
     this.bars.bubble = false;
     this.bars.disabled = true;
     this.player.dir = 'right';
-    await this.line(this.chunli, 'CHUN-LI', "La MUTINERIE, c'est ce soir. Qui affronte IMMORTAN ROUILLE ?");
+    await this.line(this.geiko, 'GEIKO SUMO', "La MUTINERIE, c'est ce soir. Qui affronte IMMORTAN ROUILLE ?");
     await this.line(this.paillette, 'PAILLETTE LA CAGOLE', "Oh, pas moi, fada ! J'ai les ongles qui sèchent, j'ai pas envie de me péter une résine !");
     await this.line(this.molette, 'MOLETTE', "Il faudrait quelqu'un de rapide, de costaud, et d'un peu inconscient. Une JAMMEUSE, quoi.");
     const c = await UI.choose("CROUTON n'en a pas perdu une miette. Comment attirer leur attention ?", [
@@ -230,7 +230,7 @@ class Room1 extends TopDownRoom {
     );
     await UI.say('EXACT ! Une espionne aurait dit "pneu". Recule, j\'ouvre !', sp);
     await this.openGate();
-    await this.walk(this.chunli, 342, 98, 0.8);
+    await this.walk(this.geiko, 342, 98, 0.8);
     await UI.say('Va voir PAILLETTE LA CAGOLE. Une jammeuse sans patins, c\'est comme une clé sans boulon !', sp);
     this.stage = 'paillette';
     this.paillette.bubble = true;
@@ -251,7 +251,7 @@ class Room1 extends TopDownRoom {
     const text = {
       paillette: 'PAILLETTE LA CAGOLE est près de la table. Rien ne brille ici sans qu\'elle le sache !',
       sneak: 'Le garde compte jusqu\'à trois, puis il regarde. Quand il regarde, tu es une statue !',
-      chunli: 'CHUN-LI t\'attend devant la porte.',
+      geiko: 'GEIKO SUMO t\'attend devant la porte.',
       done: 'Fonce, camarade ! Et que la glisse soit avec toi !',
     }[this.stage];
     if (text) await UI.say(text, { speaker: 'MOLETTE' });
@@ -279,7 +279,7 @@ class Room1 extends TopDownRoom {
     this.chest.bubble = true;
     SFX.alert();
     FX.shake(2, 0.3);
-    await this.line(this.chunli, 'CHUN-LI', 'PATROUILLE ! Tout le monde fait semblant de travailler !');
+    await this.line(this.geiko, 'GEIKO SUMO', 'PATROUILLE ! Tout le monde fait semblant de travailler !');
     await UI.say('On joue à 1, 2, 3, ROUILLE ! Avance quand il compte. Quand il REGARDE, ne bouge plus !', sp);
     this.watch.t = 0;
   }
@@ -291,21 +291,21 @@ class Room1 extends TopDownRoom {
       return UI.say("Un coffre fermé par un cadenas... couvert de paillettes. Tiens, tiens. À qui peut-il bien être ?");
     }
     this.chest.bubble = false;
-    this.stage = 'chunli';
+    this.stage = 'geiko';
     this.player.skates = true;
     SFX.door();
     FX.burst(this.chest.x, this.chest.y + PLAY_Y - 10, 40, RAINBOW, { speed: 120 });
     await Game.wait(0.5);
     await UI.open(new SkatesModal());
-    this.chunli.bubble = true;
+    this.geiko.bubble = true;
   }
 
-  async talkChunli() {
-    const sp = { speaker: 'CHUN-LI' };
+  async talkGeiko() {
+    const sp = { speaker: 'GEIKO SUMO' };
     if (this.stage === 'done') return UI.say("N'oublie pas : au pire moment, CRIE. On viendra.", sp);
-    if (this.stage !== 'chunli') return UI.say("Derrière cette porte, sans patins, tu ne tiendras pas dix secondes. Va d'abord les récupérer !", sp);
-    this.chunli.bubble = false;
-    await UI.say("CHUN-LI. Ce prénom, je l'ai choisi moi-même : celui de la plus belle paire de cuisses du jeu vidéo. Écoute bien...", sp);
+    if (this.stage !== 'geiko') return UI.say("Derrière cette porte, sans patins, tu ne tiendras pas dix secondes. Va d'abord les récupérer !", sp);
+    this.geiko.bubble = false;
+    await UI.say("Ohayo ! J'ai 130 kilos de résistance, un double chignon et une barbe indélogeable, mais un grand cœur ! Écoute bien...", sp);
     await this.riddle(
       "Je m'ouvre d'un doigt, mais sous la charge, je ne lâche jamais. À la ceinture, je dis qui on est à qui sait lire. Qui suis-je ?",
       ['Un cadenas', 'Un mousqueton', 'Un sac banane'], 1,
@@ -320,7 +320,7 @@ class Room1 extends TopDownRoom {
     this.setTile(23, 5, 'o');
     FX.burst(23 * TILE + 8, 5 * TILE + PLAY_Y + 8, 24, RAINBOW, { speed: 80 });
     // Step aside, away from the player
-    await this.walk(this.chunli, 342, this.player.y > this.chunli.y ? 66 : 130, 0.4);
+    await this.walk(this.geiko, 342, this.player.y > this.geiko.y ? 66 : 130, 0.4);
     await UI.say('Voici les tiens : tu es de la MEUTE. Au pire moment, CRIE : les MÉCANOS REBELLES QUEER seront là. Promis.', sp);
     await UI.open(new RelicModal(1));
     this.stage = 'done';
