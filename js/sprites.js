@@ -186,10 +186,11 @@ const Sprites = (() => {
 
   // ---------------- MASCU-MUSCUL ----------------
   const MAX_PAL = { k: '#1a1a1a', H: '#8c8c9c', s: '#e0a07a', e: '#111111', M: '#2a1a10', R: '#b02020', b: '#2a1a1a', G: '#d4a017', p: '#30303a', f: '#1a1410', y: '#ffe14d' };
+  // No arms here: SAS 3 draws them, they follow his barbell
   const maxRows = Gfx.patch(
     Gfx.mirrorHalf([
       '....k..k', '....kkkk', '...kHHHH', '...kHHHH', '....sess', '....ssss', '...MMMMM', '.k.M.sss',
-      '.RRRRRss', '.RRRRRbb', '..sbbbbb', '..sbbbbb', '..sbbbbb', '..sGGGGG', '...ppppp', '...ppp..',
+      '.RRRRRss', '.RRRRRbb', '...bbbbb', '...bbbbb', '...bbbbb', '...GGGGG', '...ppppp', '...ppp..',
       '...ppp..', '...ppp..', '..ffff..', '..ffff..',
     ]),
     [[4, 3, 'k'], [5, 3, 'k'], [10, 3, 'k'], [11, 3, 'k'], [7, 13, 'y'], [8, 13, 'y']]

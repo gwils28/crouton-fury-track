@@ -63,8 +63,8 @@ const TRACK = {
     return out;
   },
 
-  /** Arena floor, cheering crowd, track surface, infield logo, jammer line and arrows. */
-  draw(ctx, t, crowd, cheer = 1) {
+  /** Arena floor, cheering crowd, track surface, infield (rainbow logo unless `infield` draws something else), jammer line and arrows. */
+  draw(ctx, t, crowd, cheer = 1, infield = null) {
     const { x: cx, y: cy } = this.c;
     Gfx.rect(ctx, 0, 0, W, PLAY_H, '#231a2e');
     for (let y = 0; y < PLAY_H; y += 8) Gfx.rect(ctx, 0, y, W, 1, '#2a2036');
@@ -88,8 +88,9 @@ const TRACK = {
     ell({ rx: (o.rx + n.rx) / 2, ry: (o.ry + n.ry) / 2 }, null, 'rgba(255,255,255,0.12)');
     ell({ rx: n.rx + 2, ry: n.ry + 2 }, '#ff3b3b');
     ell(n, '#2a1d3a');
-    // Infield decor: rainbow arc logo
-    RAINBOW.forEach((col, i) => {
+    // Infield decor: rainbow arc logo by default
+    if (infield) infield(ctx, cx, cy);
+    else RAINBOW.forEach((col, i) => {
       ctx.strokeStyle = col;
       ctx.lineWidth = 1;
       ctx.beginPath();

@@ -29,6 +29,75 @@ function drawTyre(ctx, x, y) {
   Gfx.rect(ctx, x - 7, y - 12, 4, 1, '#6a6474');
 }
 
+/** Mascu-Muscul's gym in the infield, (cx, cy) = track centre. */
+function drawGym(ctx, cx, cy) {
+  const r = (x, y, w, h, c) => Gfx.rect(ctx, cx + x, cy + y, w, h, c);
+  // Rubber tiles, clipped to the infield
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, TRACK.inner.rx, TRACK.inner.ry, 0, 0, Math.PI * 2);
+  ctx.clip();
+  r(-106, -34, 212, 68, '#2b2a33');
+  for (let x = -96; x < 106; x += 16) r(x, -34, 1, 68, '#383742');
+  for (let y = -24; y < 34; y += 12) r(-106, y, 212, 1, '#383742');
+  ctx.restore();
+  // Lifting platform
+  r(-72, 14, 56, 13, '#120e1c');
+  r(-71, 15, 54, 11, '#8a5a34');
+  for (let x = -62; x < -18; x += 9) r(x, 15, 1, 11, '#6b4428');
+  const dumbbell = (x, y, c) => {
+    r(x, y, 3, 6, c);
+    r(x + 3, y + 2, 4, 2, '#c0c8d0');
+    r(x + 7, y, 3, 6, c);
+  };
+  // Dumbbell rack
+  r(-8, -26, 2, 25, '#6d7284');
+  r(38, -26, 2, 25, '#6d7284');
+  [-17, -5].forEach((y, k) => {
+    r(-8, y, 48, 2, '#8d93a8');
+    [0, 1, 2].forEach((i) => dumbbell(-4 + i * 14, y - 6, ['#e0242c', '#3ab7ff', '#ffd23f'][(i + k) % 3]));
+  });
+  // Bench press: uprights, loaded bar, red bench
+  r(50, -10, 2, 22, '#8d93a8');
+  r(72, -10, 2, 22, '#8d93a8');
+  r(43, -11, 38, 2, '#c0c8d0');
+  [43, 77].forEach((x) => r(x, -16, 4, 12, '#0c0a10'));
+  [47, 75].forEach((x) => r(x, -14, 2, 8, '#b02020'));
+  r(56, -4, 12, 16, '#120e1c');
+  r(57, -3, 10, 14, '#b02020');
+  r(57, -3, 10, 2, '#e05050');
+  // Kettlebells
+  const kettlebell = (x, y, c) => {
+    r(x + 1, y, 6, 1, '#c0c8d0');
+    r(x + 1, y, 1, 4, '#c0c8d0');
+    r(x + 6, y, 1, 4, '#c0c8d0');
+    r(x, y + 4, 8, 6, c);
+    r(x + 1, y + 3, 6, 8, c);
+    r(x + 2, y + 5, 2, 2, '#ffffff');
+  };
+  kettlebell(-94, -5, '#e0242c');
+  kettlebell(-83, 0, '#3ab7ff');
+  kettlebell(89, -4, '#9b5cff');
+  // Tub of protein
+  r(-86, -17, 10, 12, '#120e1c');
+  r(-85, -16, 8, 10, '#ece6da');
+  r(-85, -17, 8, 2, '#e0242c');
+  r(-84, -12, 6, 3, '#ff9f1c');
+}
+
+// Mascu-Muscul's macho lines during the race (at most 3 lines of 15 characters in his bubble)
+const MACHO_LINES = [
+  "T'as demandé à ton mari ?",
+  'Le cardio ? Un truc de fillette !',
+  'Mon biceps a son propre biceps !',
+  '98... 99... euh... 12 !',
+  'Un vrai Alpha\nne faiblit\npas !',
+  'Je ne sue pas : je pleure du muscle !',
+  'Admire mes pecs, ça console !',
+];
+const MACHO_EVERY = 4; // seconds between two lines
+const MACHO_SHOWN = 3; // seconds each line stays up
+
 class Room3 {
   constructor() {
     this.title = 'SAS 3 : L\'ARÈNE DU ROLLER DERBY';
@@ -62,6 +131,7 @@ class Room3 {
     this.lap = 0;
     this.wrongT = 0;
     this.beepSec = -1;
+    this.macho = [...MACHO_LINES].sort(() => Math.random() - 0.5);
     // Oil puddles (slow) and rainbow lightning (boost) on the track
     const onTrack = (a, r) => ({ x: this.c.x + Math.cos(a) * 144 * r, y: this.c.y + Math.sin(a) * 58 * r });
     this.oils = [onTrack(-0.4, 1.05), onTrack(-2.2, 0.95), onTrack(2.6, 1.08), onTrack(0.9, 0.92), onTrack(-1.6, 1.12), onTrack(1.6, 0.9)].map((o) => ({ ...o, r: 9 }));
@@ -80,7 +150,10 @@ class Room3 {
     const tok = Game.token;
     await Game.wait(0.6);
     const sp = { speaker: 'MASCU-MUSCUL' };
-    await UI.say(`${CONFIG.derbyLaps} tours, ${CONFIG.derbyTimeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi. Le reste, tu le découvriras en roulant...`, sp);
+    await UI.say([
+      `Bienvenue dans MA salle ! ${CONFIG.derbyLaps} tours de piste en ${CONFIG.derbyTimeLimit} secondes, sens ANTI-HORAIRE. Personne n'a jamais réussi.`,
+      "Les ÉCLAIRS te boostent, l'HUILE te freine. Et gare aux PNEUS et à mes WAR BOYS ! Allez, montre tes cuisses !",
+    ], sp);
     if (tok !== Game.token) return;
     this.countdown();
   }
@@ -192,6 +265,39 @@ class Room3 {
     const wob = b.stun > 0 ? Math.round(Math.sin(this.t * 20)) : 0;
     ctx.drawImage(Sprites.derby.warboy[b.dir][b.stun > 0 ? 0 : Math.floor(this.t * 5) % 4], Math.round(b.x - 8 + wob), Math.round(b.y - 20));
     if (b.stun > 0) Font.draw(ctx, '★', b.x - 2 + Math.cos(this.t * 8) * 7, b.y - 28, { color: '#ffe14d' });
+  }
+
+  /** Mascu-Muscul pressing his barbell, twice the size of the skaters; (x, y) = between his feet. */
+  drawLifter(ctx, x, y) {
+    // One repetition: slow push, shaky hold at the top, quick drop
+    const c = (this.t % 2) / 2;
+    const k = c < 0.45 ? c / 0.45 : c < 0.75 ? 1 : c < 0.9 ? 1 - (c - 0.75) / 0.15 : 0;
+    const shake = k === 1 ? Math.round(Math.sin(this.t * 40)) : 0;
+    const top = y - 40;
+    const bar = Math.round(lerp(top + 20, top - 6, k)) + shake;
+    Gfx.shadow(ctx, x, y, 34, 6);
+    ctx.drawImage(Sprites.lieutenant, x - 16, top, 32, 40);
+    [-16, 12].forEach((ax) => Gfx.rect(ctx, x + ax, Math.min(bar, top + 18), 4, Math.abs(top + 18 - bar) + 4, '#e0a07a'));
+    Gfx.rect(ctx, x - 24, bar, 48, 2, '#c0c8d0');
+    [-24, 20].forEach((px) => Gfx.rect(ctx, x + px, bar - 5, 4, 12, '#120e1c'));
+    [-20, 18].forEach((px) => Gfx.rect(ctx, x + px, bar - 3, 2, 8, '#b02020'));
+    // Drops of sweat
+    if (k === 1) [-12, 11].forEach((dx, i) => Gfx.rect(ctx, x + dx, top + 4 + ((this.t * 24 + i * 5) % 12), 1, 2, '#8fe0ff'));
+  }
+
+  /** His speech bubble: drawn in the infield, under the skaters, and it never pauses the race. */
+  drawMacho(ctx, x, y) {
+    Gfx.rect(ctx, x, y + 19, 76, 11, '#120e1c');
+    Font.draw(ctx, 'MASCU-MUSCUL', x + 38, y + 21, { align: 'center', color: '#ff9f1c', shadow: '#000' });
+    const since = this.elapsed - 1;
+    if (this.state !== 'race' || since < 0 || since % MACHO_EVERY > MACHO_SHOWN) return;
+    const lines = Font.wrap(this.macho[Math.floor(since / MACHO_EVERY) % this.macho.length], 15);
+    const h = lines.length * 10 + 5;
+    const top = y - Math.round(h / 2);
+    Gfx.rect(ctx, x, top, 99, h, '#120e1c');
+    Gfx.rect(ctx, x + 1, top + 1, 97, h - 2, '#fbf7ef');
+    Gfx.rect(ctx, x - 3, y - 2, 4, 3, '#fbf7ef'); // tail
+    lines.forEach((l, i) => Font.draw(ctx, l, x + 5, top + 4 + i * 10, { color: '#b0142a' }));
   }
 
   updateTyres(dt) {
@@ -313,7 +419,7 @@ class Room3 {
     this.fails++;
     SFX.error();
     FX.shake(3, 0.3);
-    const quips = ['MAX : Trop lent ! Ma grand-mère patine plus vite !', 'MAX : Ha ! Le chrono, c\'est MOI qui le tiens !', 'MAX : Encore raté ! Le track est à MOI !'];
+    const quips = ['MASCU-MUSCUL : Trop lent ! Ma grand-mère patine plus vite !', 'MASCU-MUSCUL : Ha ! Le chrono, c\'est MOI qui le tiens !', 'MASCU-MUSCUL : Encore raté ! Le track est à MOI !'];
     FX.showBanner('TEMPS ÉCOULÉ !', { scale: 2, color: '#ff3b3b', life: 2.5, sub: pick(quips) });
     if (this.fails % 2 === 0) {
       await Game.wait(2.6);
@@ -340,7 +446,7 @@ class Room3 {
     ctx.translate(0, PLAY_Y);
     const { x: cx, y: cy } = this.c;
     const cheer = this.state === 'race' && this.player.boost > 0 ? 3 : 1;
-    TRACK.draw(ctx, this.t, this.crowd, cheer);
+    TRACK.draw(ctx, this.t, this.crowd, cheer, drawGym);
     // Oil and bolts
     this.oils.forEach((o) => drawOil(ctx, o.x, o.y, o.r));
     // Falling tyre warnings: a growing shadow and a blinking marker
@@ -361,18 +467,11 @@ class Room3 {
       Gfx.shadow(ctx, b.x, b.y + 4, 8, 3);
       ctx.drawImage(Sprites.lightning, b.x - 4, b.y - 10 + bob);
     });
-    // Lieutenant in the infield + race HUD
-    ctx.drawImage(Sprites.lieutenant, cx - 8, cy - 22 + (Math.floor(this.t * 2) % 2));
-    Font.draw(ctx, 'MASCU-MUSCUL', cx, cy - 32, { align: 'center', color: '#ff9f1c', shadow: '#000' });
+    // Mascu-Muscul working out in the infield
+    this.drawLifter(ctx, cx - 44, cy + 25);
+    this.drawMacho(ctx, cx - 14, cy - 2);
     const left = Math.max(0, this.timeLimit - this.elapsed);
     const lapTxt = `TOUR ${Math.min(this.lap + 1, CONFIG.derbyLaps)}/${CONFIG.derbyLaps}`;
-    // Infield legend: what the puddles and the bolts do
-    drawOil(ctx, cx - 66, cy - 2, 8);
-    Font.draw(ctx, 'HUILE', cx - 66, cy + 5, { align: 'center', color: '#c8c0e0', shadow: '#000' });
-    Font.draw(ctx, '= LENT', cx - 66, cy + 14, { align: 'center', color: '#c8c0e0', shadow: '#000' });
-    ctx.drawImage(Sprites.lightning, cx + 62, cy - 12);
-    Font.draw(ctx, 'ÉCLAIR', cx + 66, cy + 5, { align: 'center', color: '#ffe14d', shadow: '#000' });
-    Font.draw(ctx, '= TURBO', cx + 66, cy + 14, { align: 'center', color: '#ffe14d', shadow: '#000' });
     // Tyres on the ground, blockers and the player, sorted by depth
     const ground = this.tyres.filter((t) => t.state === 'ground');
     const blinkOut = (t) => t.life - t.t < 1 && Math.floor(this.t * 10) % 2;

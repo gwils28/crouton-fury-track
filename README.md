@@ -36,7 +36,7 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Intro | 3 dialogues façon Pokémon | |
 | SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette la Cagole indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Geiko Sumo ouvre la porte et promet l'aide des rebelles | 1/4 : mousquetons arc-en-ciel |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes et leurs lampes rouges) + digicode | 2/4 : mini lampe torche |
-| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier | 3/4 : billes d'acier |
+| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier. Au centre, dans sa salle de muscu, Mascu-Muscul soulève sa barre en lançant des phrases macho | 3/4 : billes d'acier |
 | SAS 4 : L'Atelier des Locks & Boulons | Attraper les 4 boulons en fuite et les resserrer (jauge de timing) : Bricolo-Bot fait alors sauter les 3 cadenas de l'ascenseur | 4/4 : 4 boulons |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
