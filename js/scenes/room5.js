@@ -64,9 +64,7 @@ class Room5 extends TopDownRoom {
     await Game.wait(0.5);
     const boss = { speaker: 'IMMORTAN ROUILLE' };
     const hero = { speaker: 'CROUTON' };
-    await UI.say("Qui ose rouler sur mon tapis ? Ce pourpre, c'est le sang de mes rivaux ! ...Bon, surtout de l'oxyde.", boss);
-    await UI.say('Ton empire tourne à vide, Rouille. Je viens te déboulonner.', hero);
-    await UI.say("J'ai muselé des foules. Toi, tu es seule. Et les marginaux finissent à genoux.", boss);
+    await UI.say("Qui ose rouler sur mon tapis ? J'ai muselé des foules. Toi, tu es seule.", boss);
     await UI.say('Regarde autour de ton trône. Qui de nous deux est seul ?', hero);
     Audio8.music.stop();
     for (let i = 0; i < 4; i++) {
