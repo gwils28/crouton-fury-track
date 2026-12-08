@@ -63,9 +63,7 @@ class Room5 extends TopDownRoom {
     FX.shake(5, 0.6);
     await Game.wait(0.5);
     const boss = { speaker: 'IMMORTAN ROUILLE' };
-    const hero = { speaker: 'CROUTON' };
     await UI.say("Qui ose rouler sur mon tapis ? J'ai muselé des foules. Toi, tu es seule.", boss);
-    await UI.say('Regarde autour de ton trône. Qui de nous deux est seul ?', hero);
     Audio8.music.stop();
     for (let i = 0; i < 4; i++) {
       FX.flash(i % 2 ? '#000' : '#fff', 0.15);

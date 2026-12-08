@@ -10,8 +10,11 @@ const MOVES = [
 // The rebel mechanics answering the pack call (x: final screen position, ty: where the beam hits the boss)
 const REBELS = [
   { name: 'MOLETTE', sprite: 'mechanicBack', x: 4, beam: '#ff9f1c', ty: 26, line: "Une grille, ça s'ouvre. Un tyran, ça se démonte." },
-  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 100, beam: '#ff5fa2', ty: 74, line: 'Tu as appelé, chérie ?' },
-  { name: 'CHUN-LI', sprite: 'chunliBack', x: 146, beam: '#5bcefa', ty: 88, line: 'Une promesse est une promesse.' },
+  { name: 'PAILLETTE', sprite: 'pailletteBack', x: 100, beam: '#ff5fa2', ty: 74, line: 'Oh vé le, peuchère ! De mes ongles je vais t\'empaler !' },
+  { name: 'CHUN-LI', sprite: 'chunliBack', x: 146, beam: '#5bcefa', ty: 88, line: [
+    "Faites-moi de la place, mes adelphes : le service public n'a jamais de sièges adaptés à mon derrière !",
+    'Et toi, tu vas te manger le plus gros Asian Booty Block E-V-E-R !!!',
+  ] },
 ];
 
 /** 2x2 action menu drawn in the battle text box. Resolves with the move index. */
@@ -197,7 +200,6 @@ class BattleScene {
     this.boss.confused = 3;
     await this.note('IMMORTAN ROUILLE est déconstruit ! DÉFENSE en baisse, il passe son tour !');
     const lines = [
-      '"Attends... le problème structurel, ce serait... MOI ?"',
       '"Beauvoir ? Wittig ? Des marques d\'électroménager ?"',
       '"Sexiste, moi ? Mon épée est pourtant genrée au féminin !"',
       '"Mes privilèges grippent... Vite, un podcast sur la crise de la masculinité !"',
@@ -229,12 +231,11 @@ class BattleScene {
     await this.note('IMMORTAN ROUILLE se REBOULONNE (sans notice) et devient FURIEUX !');
   }
 
-  /** Single verbal exchange, before the tyrant's first attack. */
+  /** Single taunt, before the tyrant's first attack. */
   async taunt() {
     if (this.taunted || this.enraged) return;
     this.taunted = true;
     await UI.say('Chaque boulon de cette Citadelle est à MON nom. Qui se souviendra du tien ?', { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say('Celles et ceux qui les ont forgés.', { speaker: 'CROUTON' });
   }
 
   /** Scripted ultimate attack: Crouton always survives with exactly 1 HP. */
@@ -260,12 +261,10 @@ class BattleScene {
     while (this.hero.shown > 1) await this.tween(0.1, () => {});
     this.slowDrain = 0;
     await this.tween(0.9, () => {});
-    await this.say('CROUTON s\'effondre... mais se relève ! Il lui reste 1 PV !');
+    await this.say('CROUTON s\'effondre... mais se relève !');
     await this.tween(0.5, (k) => { this.hero.dy = 8 * (1 - k); this.dark = 0.6 - k * 0.25; });
-    await UI.say("Appelle à l'aide, si tu l'oses. Ici, personne n'a jamais répondu.", { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say('À toi, jamais.', { speaker: 'CROUTON' });
     SFX.sparkle();
-    await this.say('CHUN-LI a promis : "Au pire moment, CRIE." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
+    await this.say('CROUTON est souffrante, elle se rappelle les mots de la meute de rebelles queer : "Au pire moment, CRIE." ✨ L\'APPEL DE LA MEUTE est disponible ! ✨');
     this.lastSel = 3;
     Audio8.music.play('boss');
   }
@@ -277,7 +276,7 @@ class BattleScene {
       { n: 'JET DE ROUILLE', d: [14, 20], w: 3 },
       { n: 'ÉCRASEMENT DU TRÔNE', d: [24, 32], w: 2, heavy: true },
       { n: 'CHAÎNE ÉLECTRIQUE', d: [10, 15], w: this.paraImmune || this.critical ? 0 : 2, para: true },
-      { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: '"En fait, le roller derby, c\'est comme le foot, mais sans hors-jeu..." Ce n\'est pas très efficace.' },
+      { n: 'MANSPLAINING', d: [0, 0], w: 1, msg: '"Gamine ! Ta sororité, c\'est mignon sur un tract, mais ça n\'a jamais rapporté le moindre dividende rouillé !" Ce n\'est pas très efficace.' },
     ];
     let r = Math.random() * moves.reduce((a, m) => a + m.w, 0);
     const m = moves.find((mv) => (r -= mv.w) < 0) || moves[0];
@@ -335,7 +334,7 @@ class BattleScene {
     Audio8.music.stop();
     await this.tween(0.8, () => {});
     await this.say('Le cri résonne dans la Citadelle... Rien.');
-    await UI.say('Tu vois ? Personne. Adieu, jammeuse.', { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say("MOUHAHA ! Des lopettes en guise d'alliés, quelle naïveté ! Mais puisque tu m'as diverti, je t'accorde un blackout rapide !", { speaker: 'IMMORTAN ROUILLE' });
     SFX.charge();
     await this.tween(1.1, (k) => { this.boss.dy = -k * 14; this.boss.dx = -k * 30; this.dark = 0.35 + k * 0.3; });
     SFX.bigHit();
@@ -353,8 +352,8 @@ class BattleScene {
       FX.burst(ally.x + 18, 140, 16, RAINBOW, { speed: 70 });
       await UI.say(r.line, { speaker: r.name });
     }
-    await UI.say("C'est MOI qui vous ai donné vos clés à molette !", { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say('Justement. On vient te les rendre.', { speaker: 'MOLETTE' });
+    await UI.say('Bande d\'insectes !', { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say('Des insectes, mais avec un certain style !', { speaker: 'MOLETTE' });
     await this.note(`${CONFIG.heroName} et les MÉCANOS REBELLES lancent le COUP DE GRÂCE !`);
   }
 
