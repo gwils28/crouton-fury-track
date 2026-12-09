@@ -90,8 +90,8 @@ class DialogBox {
     Gfx.panel(ctx, x, y, w, h, this.opts.style);
     if (this.opts.speaker) {
       const sw = Font.width(this.opts.speaker) + 14;
-      Gfx.panel(ctx, x + 6, y - 13, sw, 16, { bg: this.opts.speakerColor || '#3b2a5a', inner: '#e0d0ff' });
-      Font.draw(ctx, this.opts.speaker, x + 13, y - 7, { color: '#ffe14d' });
+      Gfx.panel(ctx, x + 6, y - 15, sw, 19, { bg: this.opts.speakerColor || '#3b2a5a', inner: '#e0d0ff' });
+      Font.draw(ctx, this.opts.speaker, x + 13, y - 9, { color: '#ffe14d' });
     }
     let left = Math.floor(this.shown);
     this.chunks[this.idx].forEach((line, i) => {
@@ -132,8 +132,8 @@ class ChoiceBox {
     Gfx.panel(ctx, 6, this.y, W - 12, this.h);
     if (this.opts.speaker) {
       const sw = Font.width(this.opts.speaker) + 14;
-      Gfx.panel(ctx, 12, this.y - 13, sw, 16, { bg: '#3b2a5a', inner: '#e0d0ff' });
-      Font.draw(ctx, this.opts.speaker, 19, this.y - 7, { color: '#ffe14d' });
+      Gfx.panel(ctx, 12, this.y - 15, sw, 19, { bg: '#3b2a5a', inner: '#e0d0ff' });
+      Font.draw(ctx, this.opts.speaker, 19, this.y - 9, { color: '#ffe14d' });
     }
     Font.drawLines(ctx, this.q, 16, this.y + 10, { color: '#1d1830', lineHeight: 12 });
     this.options.forEach((o, i) => {
