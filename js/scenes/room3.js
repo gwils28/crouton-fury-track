@@ -297,7 +297,7 @@ class Room3 {
     Gfx.rect(ctx, x, top, 99, h, '#120e1c');
     Gfx.rect(ctx, x + 1, top + 1, 97, h - 2, '#fbf7ef');
     Gfx.rect(ctx, x - 3, y - 2, 4, 3, '#fbf7ef'); // tail
-    lines.forEach((l, i) => Font.draw(ctx, l, x + 5, top + 4 + i * 10, { color: '#b0142a' }));
+    lines.forEach((l, i) => Font.draw(ctx, l, x + 5, top + 4 + i * 10, { color: '#1d1830' }));
   }
 
   updateTyres(dt) {
