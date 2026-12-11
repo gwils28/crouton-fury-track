@@ -243,7 +243,7 @@ const Sprites = (() => {
     { k: '#1a0a10', h: '#ffffff', S: '#b8c0d0', s: '#78809a' }
   );
 
-  // Relic 4 in real life: the four bolts
+  // Relic 4 in real life: the three bolts
   const bolt = Gfx.fromMap(
     [
       '..kkkkkkkk..', '.khyykyyyYk.', '.khyykyyyYk.', '.kyyykyyYYk.', '..kkkkkkkk..', '....khSk....',

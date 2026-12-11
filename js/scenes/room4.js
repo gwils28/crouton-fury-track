@@ -1,5 +1,5 @@
 /* SAS 4 : L'Atelier des Locks & Boulons: catch the runaway bolts, tighten them (timing gauge), then the bot pops the padlocks. */
-const BOLT_COUNT = 4;
+const BOLT_COUNT = 3;
 
 /** Stardew-like timing gauge: press A when the cursor is inside the green zone, BOLT_COUNT times in a row. */
 class BoltGauge {
@@ -17,7 +17,7 @@ class BoltGauge {
     this.newZone();
   }
   get speed() {
-    const base = [0.75, 0.95, 1.15, 1.3][Math.min(this.done, 3)];
+    const base = [0.75, 0.95, 1.15][Math.min(this.done, 2)];
     return base * Math.max(0.55, 1 - this.misses * 0.08);
   }
   get zoneW() { return Math.min(0.34, 0.16 * (1 + this.misses * 0.25)); }
@@ -51,7 +51,7 @@ class BoltGauge {
       FX.sparks(bolt.x, bolt.y, 30);
       FX.shake(2, 0.2);
       this.flash = 0.3;
-      this.msg = ['SERRÉ !', 'BIEN SERRÉ !', 'EXCELLENT !', 'PARFAIT !'][this.done - 1];
+      this.msg = ['SERRÉ !', 'BIEN SERRÉ !', 'PARFAIT !'][this.done - 1];
       this.msgT = 1;
       if (this.done >= BOLT_COUNT) {
         this.finished = true;
@@ -76,7 +76,7 @@ class BoltGauge {
     const S = 4;
     const ox = 40;
     const oy = 48;
-    return [{ x: ox + 5.5 * S, y: oy + 10.5 * S }, { x: ox + 10.5 * S, y: oy + 10.5 * S }, { x: ox + 8 * S, y: oy + 12.5 * S }, { x: ox + 8 * S, y: oy + 8.5 * S }][i];
+    return [{ x: ox + 5.5 * S, y: oy + 10.5 * S }, { x: ox + 10.5 * S, y: oy + 10.5 * S }, { x: ox + 8 * S, y: oy + 12.5 * S }][i];
   }
 
   draw(ctx) {
@@ -222,7 +222,7 @@ class Room4 extends TopDownRoom {
   /** Bolts jump out of the bot, roll around and dodge Crouton. They slow down with time. */
   releaseBolts() {
     for (let i = 0; i < BOLT_COUNT; i++) {
-      const a = Math.PI * (0.14 + i * 0.24);
+      const a = Math.PI * (0.14 + i * 0.36);
       this.entities.push(new Entity({
         x: 192, y: 64, solid: false, age: 0, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110,
         render: (ctx, e) => {
@@ -292,7 +292,7 @@ class Room4 extends TopDownRoom {
   }
 
   async tightenBolts(sp) {
-    await UI.say('On revisse tout ! Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. Quatre fois de suite !');
+    await UI.say('On revisse tout ! Appuie sur ESPACE / A quand le curseur passe dans la zone VERTE. Trois fois de suite !');
     await UI.open(new BoltGauge());
     this.stage = 'done';
     FX.flash('#39ff14', 0.3);
@@ -306,7 +306,7 @@ class Room4 extends TopDownRoom {
       FX.sparks(179 + this.padlocks * 13, PLAY_Y + 9, 24);
       await Game.wait(0.35);
     }
-    await UI.say('Voici 4 BOULONS de rechange. Lance-les au tyran de ma part !', sp);
+    await UI.say(`Voici ${BOLT_COUNT} BOULONS de rechange. Lance-les au tyran de ma part !`, sp);
     await UI.open(new RelicModal(4));
     // The bot rolls aside, away from the player, and the elevator opens
     const side = this.player.x < this.bot.x ? 2 : -2;

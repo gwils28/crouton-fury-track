@@ -47,13 +47,9 @@ class BattleMenu {
       if (on) Gfx.rect(ctx, r.x - 2, r.y - 3, r.w, r.h, '#ffe9a8');
       if (on) Font.draw(ctx, '▶', r.x, r.y, { color: '#b0142a' });
       if (locked) {
-        Font.draw(ctx, `🔒 APPEL DE LA MEUTE ${this.battle.untried.length ? `(${this.battle.untried.length})` : '...'}`, r.x + 9, r.y, { color: '#8a84a0' });
+        Font.draw(ctx, '🔒 APPEL DE LA MEUTE...', r.x + 9, r.y, { color: '#8a84a0' });
       } else {
         Font.draw(ctx, m.name, r.x + 9, r.y, { color: on ? '#b0142a' : '#1d1830', rainbow: m.id === 'pack' });
-        // Small dot on the attacks not tried yet (the pack call needs all of them)
-        if (m.id !== 'pack' && !this.battle.used.has(m.id) && Math.floor(this.t * 3) % 2 === 0) {
-          Gfx.rect(ctx, r.x + r.w - 16, r.y + 1, 4, 4, '#3ab7ff');
-        }
       }
     });
   }
@@ -74,7 +70,6 @@ class BattleScene {
     this.lastSel = 0;
     this.resistShown = false;
     this.lastStands = 0;
-    this.used = new Set(); // attacks tried at least once
     this.paralyzed = false;
     this.paraImmune = false; // no two paralyses in a row
     this.enraged = false;
@@ -82,10 +77,9 @@ class BattleScene {
     this.beatT = 0;
     this.allies = []; // rebels who joined the final attack
   }
-  /** Attacks not tried yet. Once they all are, the tyrant's ultimate attack leaves Crouton at 1 HP and unlocks the pack call. */
-  get untried() { return MOVES.filter((m) => m.id !== 'pack' && !this.used.has(m.id)); }
   get packReady() { return this.critical; }
-  get criticalDue() { return !this.critical && !this.untried.length && (this.turn >= 5 || this.boss.hp <= this.boss.max * 0.4); }
+  /** After a few turns, whatever the attacks used, the tyrant's ultimate attack leaves Crouton at 1 HP and unlocks the pack call. */
+  get criticalDue() { return !this.critical && (this.turn >= 4 || this.boss.hp <= this.boss.max * 0.5); }
 
   enter() {
     Audio8.music.play('boss');
@@ -122,16 +116,10 @@ class BattleScene {
       const move = MOVES[choice].id;
       if (move === 'pack' && !this.packReady) {
         SFX.cancel();
-        if (!this.untried.length) {
-          await this.say("CROUTON prend son souffle pour crier... mais ce n'est pas encore le moment. Tiens bon !");
-          continue;
-        }
-        const names = this.untried.map((m) => m.name).join(', ');
-        await this.say(`La MEUTE veut d'abord voir TOUTES tes attaques ! Encore à essayer : ${names}.`);
+        await this.say("CROUTON prend son souffle pour crier... mais ce n'est pas encore le moment. Tiens bon !");
         continue;
       }
       if (move === 'pack') return this.ultimate();
-      this.used.add(move);
       let bossSkips = false;
       if (move === 'hip') await this.hipCheck();
       if (move === 'bolts') await this.throwBolts();
@@ -139,7 +127,7 @@ class BattleScene {
       this.turn++;
       await this.checkRage();
       // Endless speeches cannot postpone the ultimate attack forever
-      if (this.criticalDue && (!bossSkips || this.turn >= 7)) await this.apocalypse();
+      if (this.criticalDue && (!bossSkips || this.turn >= 6)) await this.apocalypse();
       else if (!bossSkips) await this.bossTurn();
     }
   }
