@@ -88,12 +88,11 @@ function drawGym(ctx, cx, cy) {
 // Mascu-Muscul's macho lines during the race (at most 3 lines of 15 characters in his bubble)
 const MACHO_LINES = [
   "T'as demandé à ton mari ?",
-  'Le cardio ? Un truc de fillette !',
+  'Le cardio ? Bon pour les proies !',
   'Mon biceps a son propre biceps !',
   '98... 99... euh... 12 !',
-  'Un vrai Alpha\nne faiblit\npas !',
-  'Je ne sue pas : je pleure du muscle !',
-  'Admire mes pecs, ça console !',
+  'Fléchir ? Pas dans mon ADN !',
+  'Ma sueur ? Des larmes de muscle !',
 ];
 const MACHO_EVERY = 4; // seconds between two lines
 const MACHO_SHOWN = 3; // seconds each line stays up
@@ -436,7 +435,11 @@ class Room3 {
     FX.showBanner('LIGNE D\'ARRIVÉE !', { scale: 2, rainbow: true, life: 2, sub: `Temps : ${this.elapsed.toFixed(1)} s` });
     await Game.wait(2.2);
     const sp = { speaker: 'MASCU-MUSCUL' };
-    await UI.say(['Impossible ! Sa glisse est trop fluide !', '...J\'en perds mes BILLES ! Garde-les, et file !'], sp);
+    await UI.say([
+      'Impossible ! Sa glisse est trop fluide !',
+      '...Je me sens tout déconstruit !',
+      'Tiens, mes clés Allen. Moi, j\'ai tout à remonter...',
+    ], sp);
     await UI.open(new RelicModal(3));
     Game.goto('room4');
   }

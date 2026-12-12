@@ -234,13 +234,13 @@ const Sprites = (() => {
     { k: '#1a0a10', y: '#ffe14d', Y: '#fff6b0', S: '#e8e8f0', P: '#9b5cff', r: '#ff5fa2' }
   );
 
-  // Relic 3 in real life: steel bearing balls
-  const balls = Gfx.fromMap(
+  // Relic 3 in real life: a set of Allen keys (a steel one and a pink one)
+  const allenKeys = Gfx.fromMap(
     [
-      '............', '....kkkk....', '...khhSSk...', '...khSSsk...', '...kSSssk...', '.kkkkkkkkkk.',
-      'khhSSkkhhSSk', 'khSSskkhSSsk', 'kSSsskkSSssk', '.kkkk..kkkk.', '............',
+      '.kk.........', 'khsk..kk....', 'khsk.kPpk...', 'khsk.kPpk...', 'khsk.kPpk...', 'khsk.kPpkkk.',
+      'khsk.kPPPPpk', 'khsk..kkkkk.', 'khskkkkkkkk.', 'khhhhhhhhhsk', '.kkkkkkkkkk.',
     ],
-    { k: '#1a0a10', h: '#ffffff', S: '#b8c0d0', s: '#78809a' }
+    { k: '#1a0a10', h: '#e8e8f0', s: '#78809a', P: '#ff5fa2', p: '#c0397a' }
   );
 
   // Relic 4 in real life: the three bolts
@@ -381,7 +381,7 @@ const Sprites = (() => {
   }
   const gauntlet = makeGauntlet();
 
-  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, geiko, geikoBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, balls, bolt, skates, nut, nutLoose, lightning, boss, gauntlet };
+  return { crouton, guard, derby, mechanic, mechanicBack, paillette, pailletteBack, geiko, geikoBack, lieutenant, botBroken, botFixed, relic, relicOff, carabiner, torch, allenKeys, bolt, skates, nut, nutLoose, lightning, boss, gauntlet };
 })();
 
 /* ------------------------------------------------------------------ */

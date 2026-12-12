@@ -151,7 +151,7 @@ class ChoiceBox {
 const REAL_RELICS = {
   1: { name: 'les MOUSQUETONS ARC-EN-CIEL !', sprite: 'carabiner' },
   2: { name: 'la LAMPE TORCHE REBELLE !', sprite: 'torch' },
-  3: { name: 'les BILLES D\'ACIER !', sprite: 'balls' },
+  3: { name: 'les CLÉS ALLEN !', sprite: 'allenKeys' },
   4: { name: 'les 3 BOULONS REBELLES !', sprite: 'bolt' },
 };
 

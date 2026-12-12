@@ -36,7 +36,7 @@ Les menus (devinette, digicode, combat) se touchent aussi directement à l'écra
 | Intro | 3 dialogues façon Pokémon | |
 | SAS 1 : La Cellule de la Rouille | Crouton surprend les rebelles en pleine préparation d'une mutinerie et propose son aide. 3 devinettes : Molette ouvre la grille, Paillette la Cagole indique le coffre des patins (à atteindre en jouant à « 1, 2, 3, ROUILLE ! » avec un garde), Geiko Sumo ouvre la porte et promet l'aide des rebelles | 1/4 : mousquetons arc-en-ciel |
 | SAS 2 : Le Couloir des War Boys | Infiltration (3 gardes et leurs lampes rouges) + digicode | 2/4 : mini lampe torche |
-| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier. Au centre, dans sa salle de muscu, Mascu-Muscul soulève sa barre en lançant des phrases macho | 3/4 : billes d'acier |
+| SAS 3 : L'Arène du Roller Derby | 3 tours anti-horaires en moins de 30 s, huile, turbos, pneus géants qui tombent du ciel, un War Boy bloqueur au 2e tour et un deuxième au dernier. Au centre, dans sa salle de muscu, Mascu-Muscul soulève sa barre en lançant des phrases macho | 3/4 : clés Allen |
 | SAS 4 : L'Atelier des Locks & Boulons | Attraper les 3 boulons en fuite et les resserrer (jauge de timing) : Bricolo-Bot fait alors sauter les 3 cadenas de l'ascenseur | 4/4 : 3 boulons |
 | SAS 5 : Le Trône | Combat au tour par tour contre Immortan Rouille | Gantelet |
 
@@ -65,7 +65,7 @@ Une fois l'aventure terminée (écran de victoire), un **match de roller derby c
 - Devinettes SAS 1 : **un roulement à billes** (Molette), **un arc-en-ciel** (Paillette la Cagole), puis **un mousqueton** (Geiko Sumo).
 - Relique 1 (réelle) : un lot de **mousquetons arc-en-ciel**, signe d'appartenance à la meute des mécanos rebelles queer.
 - Relique 2 (réelle) : une **mini lampe torche**, à accrocher à un mousqueton. Pour la mise en scène : éteindre le salon et la remettre allumée.
-- Relique 3 (réelle) : des **billes d'acier** de roulement (« J'en perds mes BILLES ! »). À garder hors de portée des jeunes enfants (risque d'étouffement), dans une petite fiole fermée par exemple. Jamais de billes aimantées.
+- Relique 3 (réelle) : un **jeu de clés Allen** (« Tiens, mes clés Allen. Moi, j'ai tout à remonter... »).
 - Relique 4 (réelle) : **3 boulons en acier** avec leurs écrous, les boulons de rechange de Bricolo-Bot, pour l'attaque LANCER DE BOULONS du combat final. À garder aussi hors de portée des jeunes enfants.
 - Digicode SAS 2 : **17** (8 roues + 2 ans + 7 lettres). Des indices s'affichent après 2 puis 4 erreurs.
 - Personne ne reste bloqué :
