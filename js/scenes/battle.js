@@ -206,7 +206,6 @@ class BattleScene {
     FX.flash('#ff0000', 0.4);
     FX.shake(5, 0.6);
     await UI.say('Je ne gouverne pas la rouille. JE SUIS LA ROUILLE !', { speaker: 'IMMORTAN ROUILLE' });
-    await UI.say("Un coup de brosse, et il n'en reste rien.", { speaker: 'CROUTON' });
     // He rebuilds himself with the scrap of the throne hall
     SFX.charge();
     await this.tween(1, () => {
@@ -322,7 +321,7 @@ class BattleScene {
     Audio8.music.stop();
     await this.tween(0.8, () => {});
     await this.say('Le cri résonne dans la Citadelle... Rien.');
-    await UI.say("MOUHAHA ! Des lopettes en guise d'alliés, quelle naïveté ! Mais puisque tu m'as diverti, je t'accorde un blackout rapide !", { speaker: 'IMMORTAN ROUILLE' });
+    await UI.say("Naïve ! Personne n'osera te venir en aide ! Tu m'as bien diverti, je t'accorde un blackout rapide !", { speaker: 'IMMORTAN ROUILLE' });
     SFX.charge();
     await this.tween(1.1, (k) => { this.boss.dy = -k * 14; this.boss.dx = -k * 30; this.dark = 0.35 + k * 0.3; });
     SFX.bigHit();
